@@ -1373,5 +1373,53 @@ submitScrabbleMove = () => lookThen(formedWords(scrState.pending), scrabbleNow);
   .sc-cell { min-width:0; min-height:0; overflow:hidden; }
   .sc-tile { box-sizing:border-box; line-height:1; font-size:clamp(10px, 3.2vw, 18px); }
 </style>
+<script>
+/* Live preview: points for the tiles on the board (words are checked at Submit) */
+const renderBeforePreview = renderScrabble;
+renderScrabble = function () {
+  renderBeforePreview();
+  let el = document.getElementById('sc-preview');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'sc-preview';
+    el.style.cssText = 'text-align:center;font-weight:700;min-height:24px;margin-bottom:6px';
+    document.getElementById('scrabble-rack').before(el);
+  }
+  el.textContent = scrState.pending.length ? `This move: ${scScore(scrState.pending)} points` : '';
+};
+</script>
+<script>
+/* Sudoku: harder levels, and every puzzle has exactly one solution */
+const SUDOKU_BLANKS = { easy: 42, medium: 50, hard: 56 }; // empty squares; higher is harder
+function sudokuSolutions(g) { // counts solutions, stopping at 2
+  let best = -1, opts = null;
+  for (let p = 0; p < 81; p++) {
+    if (g[p]) continue;
+    const r = Math.floor(p / 9), c = p % 9, used = new Set();
+    for (let k = 0; k < 9; k++) { used.add(g[r * 9 + k]); used.add(g[k * 9 + c]); used.add(g[(r - r % 3 + Math.floor(k / 3)) * 9 + c - c % 3 + k % 3]); }
+    const o = [1,2,3,4,5,6,7,8,9].filter(n => !used.has(n));
+    if (!opts || o.length < opts.length) { best = p; opts = o; if (o.length < 2) break; }
+  }
+  if (best < 0) return 1;
+  let count = 0;
+  for (const n of opts) { g[best] = n; count += sudokuSolutions(g); if (count > 1) break; }
+  g[best] = 0;
+  return count;
+}
+startSudoku = function () {
+  const want = SUDOKU_BLANKS[document.getElementById('sudoku-diff').value];
+  let best = null, most = -1;
+  for (let attempt = 0; attempt < 8 && most < want; attempt++) {
+    const solution = generateSudokuSolution(), puzzle = solution.slice(); let blanks = 0;
+    for (const i of shuffle([...Array(81).keys()])) {
+      if (blanks === want) break;
+      puzzle[i] = 0;
+      if (sudokuSolutions(puzzle.slice()) === 1) blanks++; else puzzle[i] = solution[i];
+    }
+    if (blanks > most) { most = blanks; best = { solution, puzzle }; }
+  }
+  Object.assign(suState, best, { board: best.puzzle.slice(), notes: Array.from({ length: 81 }, () => new Set()), selected: -1, notesMode: false });
+  document.getElementById('sudoku-notes-btn').textContent = '✏️ Notes Mode: OFF'; clearMsg('sudoku-msg'); renderSudoku();
+};
+</script>
 </body>
 </html>
