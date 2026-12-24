@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nana's Game Studio</title>
+<style>
+  :root {
+    --bg-cream: #FAF6F0;
+    --bg-card: #FFFFFF;
+    --brown-dark: #4A3525;
+    --brown-mid: #7A5C43;
+    --brown-light: #B89F8D;
+    --blue-pale: #DCEAF2;
+    --blue-powder: #8FB8D1;
+    --blue-deep: #3B6987;
+    --yellow-pale: #FCF3CE;
+    --yellow-warm: #EED479;
+    --blush-pale: #F7E4E1;
+    --red-dusty: #C97A73;
+    --green-sage: #7DA37C;
+    --green-pale: #E2F0E2;
+    --gray-soft: #E8E2DC;
+    --gray-text: #6E655E;
+    --shadow: 0 4px 12px rgba(74, 53, 37, 0.08);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+    background-color: var(--bg-cream);
+    color: var(--brown-dark);
+    font-size: 18px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button, input, select { font-family: inherit; font-size: 18px; color: var(--brown-dark); }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-weight: 600;
+    transition: transform 0.1s, background-color 0.2s, opacity 0.2s;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary { background-color: var(--brown-dark); color: #FFF; }
+  .btn-primary:hover:not(:disabled) { background-color: var(--brown-mid); }
+  .btn-blue { background-color: var(--blue-powder); color: var(--brown-dark); }
+  .btn-yellow { background-color: var(--yellow-warm); color: var(--brown-dark); }
+  .btn-blush { background-color: var(--blush-pale); color: var(--brown-dark); border: 2px solid var(--red-dusty); }
+  .btn-outline { background-color: transparent; border: 2px solid var(--brown-mid); color: var(--brown-dark); }
+
+  header {
+    background-color: var(--bg-card);
+    border-bottom: 2px solid var(--gray-soft);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(74, 53, 37, 0.05);
+  }
+  .header-title { font-weight: 700; font-size: 20px; margin: 0; }
+  .header-btn { padding: 10px 16px; font-size: 16px; display: inline-flex; align-items: center; gap: 6px; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero {
+    text-align: center;
+    padding: 24px 16px 28px;
+    background: linear-gradient(135deg, var(--yellow-pale) 0%, var(--bg-card) 50%, var(--blue-pale) 100%);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+    border: 2px solid var(--gray-soft);
+  }
+  .hero-kicker { font-size: 15px; letter-spacing: 2px; font-weight: 700; color: var(--brown-mid); margin: 0 0 8px; text-transform: uppercase; }
+  .hero h1 { font-family: Georgia, serif; font-size: 38px; margin: 0 0 10px; line-height: 1.2; }
+  .hero-sub { font-size: 21px; color: var(--brown-mid); margin: 0 0 10px; }
+  .hero-note { font-size: 18px; color: var(--gray-text); margin: 0; }
+
+  .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 32px; }
+  .game-card {
+    background: var(--bg-card); border-radius: var(--radius); padding: 24px;
+    box-shadow: var(--shadow); border: 2px solid var(--gray-soft);
+    display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+  }
+  .card-icon {
+    width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 34px;
+  }
+  .icon-wheel { background: var(--blue-pale); border: 2px solid var(--blue-powder); }
+  .icon-wordle { background: var(--green-pale); border: 2px solid var(--green-sage); }
+  .icon-scramble { background: var(--yellow-pale); border: 2px solid var(--yellow-warm); }
+  .icon-sudoku { background: #E9EFF7; border: 2px solid var(--blue-deep); }
+  .icon-builder { background: var(--blush-pale); border: 2px solid var(--red-dusty); }
+  .icon-scrabble { background: #F0E6DC; border: 2px solid var(--brown-light); }
+  .game-card h2 { margin: 0 0 8px; font-size: 24px; font-family: Georgia, serif; }
+  .game-card p { margin: 0 0 20px; color: var(--gray-text); font-size: 18px; flex-grow: 1; }
+
+  .stats-panel { background: var(--bg-card); border-radius: var(--radius); padding: 20px; border: 2px solid var(--gray-soft); box-shadow: var(--shadow); }
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat-box { background: var(--bg-cream); padding: 12px; border-radius: 12px; text-align: center; }
+  .stat-val { font-size: 26px; font-weight: 700; }
+  .stat-lbl { font-size: 15px; color: var(--gray-text); }
+
+  .game-header { text-align: center; margin-bottom: 16px; }
+  .game-header h1 { font-family: Georgia, serif; font-size: 32px; margin: 0 0 6px; }
+  .game-instructions { font-size: 18px; color: var(--gray-text); margin: 0 auto 12px; max-width: 680px; }
+
+  .controls-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
+    margin-bottom: 14px; background: var(--bg-card); padding: 12px; border-radius: 12px; border: 2px solid var(--gray-soft);
+  }
+  select { padding: 10px 14px; border-radius: 10px; border: 2px solid var(--brown-light); background: #FFF; font-weight: 600; }
+
+  .message-banner {
+    min-height: 36px; padding: 10px 16px; border-radius: 12px; text-align: center;
+    font-weight: 600; font-size: 18px; margin: 12px auto; max-width: 640px; display: none;
+  }
+  .message-banner.show { display: block; }
+  .msg-success { background: var(--green-pale); color: #2E5A2D; border: 2px solid var(--green-sage); }
+  .msg-error { background: var(--blush-pale); color: #8A3832; border: 2px solid var(--red-dusty); }
+  .msg-info { background: var(--blue-pale); color: var(--blue-deep); border: 2px solid var(--blue-powder); }
+  .msg-warn { background: var(--yellow-pale); color: var(--brown-dark); border: 2px solid var(--yellow-warm); }
+
+  /* WORD WHEEL (Wordscapes-style) */
+  .wheel-layout { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .wheel-grid {
+    display: grid; gap: 5px; background: var(--bg-card); padding: 14px;
+    border-radius: 16px; border: 2px solid var(--gray-soft); box-shadow: var(--shadow);
+    max-width: 100%; overflow-x: auto;
+  }
+  .ww-cell {
+    width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; font-size: 21px; font-weight: 800; text-transform: uppercase;
+  }
+  .ww-cell.empty { background: transparent; }
+  .ww-cell.slot { background: var(--bg-cream); border: 2px solid var(--brown-light); color: transparent; }
+  .ww-cell.revealed { background: var(--green-pale); border: 2px solid var(--green-sage); color: #2E5A2D; }
+
+  .wheel-spell-preview {
+    min-height: 48px; min-width: 180px; padding: 8px 20px; border-radius: 999px;
+    background: var(--brown-dark); color: #FFF; font-size: 24px; font-weight: 800;
+    letter-spacing: 5px; display: flex; align-items: center; justify-content: center;
+  }
+
+  .wheel-stage {
+    position: relative; width: 250px; height: 250px; border-radius: 50%;
+    background: var(--blue-pale); border: 4px solid var(--blue-powder);
+    box-shadow: var(--shadow); touch-action: none; user-select: none;
+  }
+  .wheel-letter-btn {
+    position: absolute; width: 58px; height: 58px; margin-left: -29px; margin-top: -29px;
+    border-radius: 50%; background: var(--bg-card); border: 3px solid var(--brown-mid);
+    font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px rgba(74,53,37,0.16);
+  }
+  .wheel-letter-btn.picked { background: var(--yellow-warm); border-color: var(--brown-dark); transform: scale(1.08); }
+
+  .bonus-drawer {
+    background: var(--bg-card); border: 2px solid var(--gray-soft); border-radius: 14px;
+    padding: 14px 18px; width: 100%; max-width: 640px; text-align: center;
+  }
+  .bonus-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+  .bonus-tag { background: var(--yellow-pale); color: var(--brown-dark); border: 1px solid var(--yellow-warm); padding: 4px 12px; border-radius: 999px; font-size: 16px; font-weight: 700; }
+
+  /* Wordle / Scramble / Sudoku / Builder / Scrabble styles */
+  .wordle-board { display: grid; gap: 8px; margin: 0 auto 18px; justify-content: center; }
+  .wordle-row { display: grid; gap: 8px; }
+  .wordle-tile { width: 52px; height: 52px; border: 2px solid var(--brown-light); background: #FFF; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; }
+  .wordle-tile.filled { border-color: var(--brown-dark); }
+  .wordle-tile.correct { background: var(--green-sage); border-color: var(--green-sage); color: #FFF; }
+  .wordle-tile.present { background: var(--yellow-warm); border-color: var(--yellow-warm); }
+  .wordle-tile.absent { background: #9E958E; border-color: #9E958E; color: #FFF; }
+  .keyboard { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .kb-row { display: flex; justify-content: center; gap: 6px; }
+  .kb-key { flex: 1; min-width: 28px; height: 50px; padding: 0 4px; font-size: 16px; font-weight: 700; border-radius: 8px; background: var(--gray-soft); }
+  .kb-key.wide { flex: 1.6; font-size: 14px; }
+  .kb-key.correct { background: var(--green-sage); color: #FFF; }
+  .kb-key.present { background: var(--yellow-warm); }
+  .kb-key.absent { background: #9E958E; color: #FFF; }
+
+  .scramble-box { background: var(--bg-card); border-radius: var(--radius); padding: 28px 18px; text-align: center; box-shadow: var(--shadow); border: 2px solid var(--gray-soft); max-width: 580px; margin: 0 auto; }
+  .scrambled-word { font-size: 40px; font-weight: 800; letter-spacing: 8px; background: var(--yellow-pale); padding: 18px 14px; border-radius: 14px; border: 2px dashed var(--yellow-warm); margin: 16px 0; }
+  .scramble-input { width: 100%; max-width: 320px; padding: 14px; font-size: 24px; text-align: center; border: 2px solid var(--brown-mid); border-radius: 12px; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 14px; }
+  .scramble-hint { background: var(--blue-pale); padding: 12px; border-radius: 10px; margin-bottom: 14px; color: var(--blue-deep); display: none; }
+  .scramble-hint.show { display: block; }
+
+  .sudoku-wrap { max-width: 460px; margin: 0 auto; }
+  .sudoku-board { display: grid; grid-template-columns: repeat(9, 1fr); border: 3px solid var(--brown-dark); background: var(--brown-dark); gap: 1px; border-radius: 6px; overflow: hidden; margin-bottom: 16px; aspect-ratio: 1 / 1; }
+  .sudoku-cell { background: #FFF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; cursor: pointer; }
+  .sudoku-cell.border-right { border-right: 2px solid var(--brown-dark); }
+  .sudoku-cell.border-bottom { border-bottom: 2px solid var(--brown-dark); }
+  .sudoku-cell.given { font-weight: 800; background: #F5EFE8; }
+  .sudoku-cell.user-val { color: var(--blue-deep); }
+  .sudoku-cell.related { background: #EDF5FA; }
+  .sudoku-cell.selected { background: var(--blue-powder) !important; color: #FFF; }
+  .sudoku-numpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+  .num-btn { padding: 14px 0; font-size: 22px; background: var(--bg-card); border: 2px solid var(--brown-light); border-radius: 10px; }
+
+  .builder-box { max-width: 600px; margin: 0 auto; text-align: center; }
+  .builder-current { min-height: 60px; background: var(--bg-card); border: 2px solid var(--brown-mid); border-radius: 12px; padding: 10px; font-size: 30px; font-weight: 800; letter-spacing: 6px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .builder-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px; }
+  .b-tile { width: 58px; height: 62px; font-size: 28px; font-weight: 800; background: var(--yellow-pale); border: 2px solid var(--brown-mid); border-bottom: 5px solid var(--brown-mid); border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .b-tile.used { opacity: 0.35; }
+  .found-words-box { background: var(--bg-card); border-radius: 14px; padding: 16px; border: 2px solid var(--gray-soft); margin-top: 18px; text-align: left; }
+  .found-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .word-tag { background: var(--green-pale); color: #2E5A2D; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 16px; }
+
+  .scrabble-scores { display: flex; justify-content: space-around; gap: 12px; background: var(--bg-card); padding: 12px; border-radius: 12px; border: 2px solid var(--gray-soft); margin-bottom: 12px; font-weight: 700; }
+  .score-pill { padding: 8px 16px; border-radius: 10px; background: var(--bg-cream); }
+  .score-pill.active-turn { background: var(--yellow-pale); border: 2px solid var(--yellow-warm); }
+  .scrabble-board-wrap { width: 100%; overflow-x: auto; margin-bottom: 12px; }
+  .scrabble-board { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; background: var(--brown-dark); border: 3px solid var(--brown-dark); border-radius: 6px; width: 100%; max-width: 560px; min-width: 340px; margin: 0 auto; aspect-ratio: 1 / 1; }
+  .sc-cell { background: #F4EFE6; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: var(--brown-mid); cursor: pointer; }
+  .sc-cell.tw { background: #E3A59E; } .sc-cell.dw { background: #F5CFC9; } .sc-cell.tl { background: #8FB8D1; } .sc-cell.dl { background: #DCEAF2; }
+  .sc-tile { width: 100%; height: 100%; background: #F7E8C3; border: 1px solid #9E7B4F; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; position: relative; }
+  .sc-tile.pending { background: var(--yellow-warm); border: 2px solid #2E5A2D; }
+  .sc-tile sub { position: absolute; bottom: 1px; right: 2px; font-size: 7px; }
+  .scrabble-rack { display: flex; justify-content: center; gap: 8px; background: var(--brown-mid); padding: 12px; border-radius: 12px; max-width: 480px; margin: 0 auto 14px; }
+  .rack-tile { width: 48px; height: 52px; background: #F7E8C3; border: 2px solid #B08E5E; border-bottom: 4px solid #8C6E45; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; position: relative; cursor: pointer; }
+  .rack-tile.selected { background: var(--yellow-warm); transform: translateY(-6px); }
+  .rack-tile sub { position: absolute; bottom: 3px; right: 5px; font-size: 12px; }
+
+  @media (max-width: 520px) {
+    .hero h1 { font-size: 30px; }
+    .ww-cell { width: 31px; height: 31px; font-size: 17px; }
+    .wheel-stage { width: 224px; height: 224px; }
+    .wordle-tile { width: 42px; height: 42px; font-size: 22px; }
+    .kb-key { height: 44px; font-size: 14px; }
+    .scrambled-word { font-size: 30px; letter-spacing: 5px; }
+    .sudoku-cell { font-size: 18px; }
+    .b-tile { width: 46px; height: 50px; font-size: 24px; }
+    .rack-tile { width: 40px; height: 44px; font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="header-btn btn-outline" onclick="showView('home')">🏠 Home</button>
+  <div class="header-title">Nana's Game Studio</div>
+  <div style="width: 84px;"></div>
+</header>
+
+<div class="container">
+  <!-- HOMEPAGE -->
+  <section id="view-home" class="view active">
+    <div class="hero">
+      <p class="hero-kicker">A LITTLE DAILY BRAIN BREAK</p>
+      <h1>Nana's Game Studio</h1>
+      <p class="hero-sub">Pick a game, settle in, and have some fun.</p>
+      <p class="hero-note">Unlimited plays — every time you start a new game, you'll get a fresh puzzle.</p>
+    </div>
+
+    <div class="game-grid">
+      <div class="game-card">
+        <div>
+          <div class="card-icon icon-wheel">🎡</div>
+          <h2>Word Wheel</h2>
+          <p>Spell whole words on the wheel to fill a 6–10 word crossword grid.</p>
+        </div>
+        <button class="btn-blue" onclick="openGame('wheel')">Play Word Wheel</button>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <div class="card-icon icon-wordle">🟩</div>
+          <h2>Wordle</h2>
+          <p>Guess the hidden word. Choose how many letters!</p>
+        </div>
+        <button class="btn-primary" onclick="openGame('wordle')">Play Wordle</button>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <div class="card-icon icon-scramble">🔤</div>
+          <h2>Word Scramble</h2>
+          <p>Unscramble words, one at a time, with hints if you need them.</p>
+        </div>
+        <button class="btn-yellow" onclick="openGame('scramble')">Play Word Scramble</button>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <div class="card-icon icon-sudoku">🔢</div>
+          <h2>Sudoku</h2>
+          <p>A fresh number puzzle. Pick your difficulty.</p>
+        </div>
+        <button class="btn-blue" onclick="openGame('sudoku')">Play Sudoku</button>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <div class="card-icon icon-builder">🍯</div>
+          <h2>Word Builder</h2>
+          <p>Use seven letter tiles to find as many words as you can.</p>
+        </div>
+        <button class="btn-blush" onclick="openGame('builder')">Play Word Builder</button>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <div class="card-icon icon-scrabble">🧩</div>
+          <h2>Solo Scrabble</h2>
+          <p>Play a crossword-style word game against the computer.</p>
+        </div>
+        <button class="btn-primary" onclick="openGame('scrabble')">Play Solo Scrabble</button>
+      </div>
+    </div>
+
+    <div class="stats-panel">
+      <h3 style="margin:0 0 14px; text-align:center;">Nana's Studio Progress</h3>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-val" id="stat-played">0</div><div class="stat-lbl">Games Played</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-wordle-streak">0</div><div class="stat-lbl">Best Wordle Streak</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-builder-best">0</div><div class="stat-lbl">Best Word Builder</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-wheel-solved">0</div><div class="stat-lbl">Word Wheels Solved</div></div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn-outline" style="font-size:15px; padding:8px 14px;" onclick="resetAllStats()">Reset Statistics</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME 0: WORD WHEEL (WORDSCAPES-STYLE) -->
+  <section id="view-wheel" class="view">
+    <div class="game-header">
+      <h1>Word Wheel</h1>
+      <p class="game-instructions">Drag or tap letters in order to spell each <strong>whole word</strong> on the crossword. Matching words fill every spot where they belong!</p>
+    </div>
+
+    <div class="controls-bar">
+      <span style="font-weight:700;">Words: <span id="wheel-progress">0 / 0</span></span>
+      <label style="font-size:16px; display:inline-flex; align-items:center; gap:6px;">
+        <input type="checkbox" id="wheel-online-check" checked> Online Bonus Check
+      </label>
+      <button class="btn-yellow" onclick="shuffleWheel()">Shuffle Wheel</button>
+      <button class="btn-blue" onclick="hintWheel()">Hint</button>
+      <button class="btn-primary" onclick="startWheel()">New Puzzle</button>
+    </div>
+
+    <div id="wheel-msg" class="message-banner"></div>
+
+    <div class="wheel-layout">
+      <div id="wheel-grid" class="wheel-grid"></div>
+      <div id="wheel-preview" class="wheel-spell-preview"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn-outline" onclick="clearWheelSelection()">Clear</button>
+        <button class="btn-primary" onclick="submitWheelWord()">Submit Word</button>
+      </div>
+      <div id="wheel-stage" class="wheel-stage"></div>
+      <div class="bonus-drawer">
+        <strong>Bonus Words Found: <span id="wheel-bonus-count">0</span></strong>
+        <div id="wheel-bonus-tags" class="bonus-tags"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORDLE -->
+  <section id="view-wordle" class="view">
+    <div class="game-header">
+      <h1>Wordle</h1>
+      <p class="game-instructions">Guess the hidden word in 6 tries. <strong>Green</strong> = right spot, <strong>Yellow</strong> = wrong spot, <strong>Gray</strong> = not in word.</p>
+    </div>
+    <div class="controls-bar">
+      <label>Letters: <select id="wordle-len" onchange="startWordle()"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option></select></label>
+      <label>Level: <select id="wordle-diff" onchange="startWordle()"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+      <button class="btn-primary" onclick="startWordle()">New Game</button>
+    </div>
+    <div id="wordle-msg" class="message-banner"></div>
+    <div id="wordle-board" class="wordle-board"></div>
+    <div id="wordle-keyboard" class="keyboard"></div>
+  </section>
+
+  <!-- WORD SCRAMBLE -->
+  <section id="view-scramble" class="view">
+    <div class="game-header"><h1>Word Scramble</h1><p class="game-instructions">Unscramble the letters below to find the hidden word.</p></div>
+    <div class="controls-bar">
+      <span style="font-weight:700;">Score: <span id="scramble-score">0</span></span>
+      <span style="font-weight:700;">Solved: <span id="scramble-solved">0</span></span>
+      <button class="btn-primary" onclick="resetScrambleGame()">New Game</button>
+    </div>
+    <div class="scramble-box">
+      <div id="scramble-word" class="scrambled-word">------</div>
+      <div id="scramble-hint-box" class="scramble-hint"></div>
+      <input type="text" id="scramble-input" class="scramble-input" placeholder="Type answer..." autocomplete="off">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button class="btn-primary" onclick="submitScramble()">Submit</button>
+        <button class="btn-yellow" onclick="showScrambleHint()">Hint</button>
+        <button class="btn-outline" onclick="skipScramble()">Skip</button>
+      </div>
+      <div id="scramble-msg" class="message-banner"></div>
+    </div>
+  </section>
+
+  <!-- SUDOKU -->
+  <section id="view-sudoku" class="view">
+    <div class="game-header"><h1>Sudoku</h1><p class="game-instructions">Fill every row, column, and 3×3 box with 1 through 9.</p></div>
+    <div class="controls-bar">
+      <label>Difficulty: <select id="sudoku-diff" onchange="startSudoku()"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+      <button class="btn-primary" onclick="startSudoku()">New Game</button>
+      <button class="btn-blue" onclick="checkSudoku()">Check</button>
+      <button class="btn-yellow" onclick="hintSudoku()">Hint</button>
+    </div>
+    <div id="sudoku-msg" class="message-banner"></div>
+    <div class="sudoku-wrap">
+      <div id="sudoku-board" class="sudoku-board"></div>
+      <div class="sudoku-numpad">
+        <button class="num-btn" onclick="inputSudokuNum(1)">1</button><button class="num-btn" onclick="inputSudokuNum(2)">2</button><button class="num-btn" onclick="inputSudokuNum(3)">3</button><button class="num-btn" onclick="inputSudokuNum(4)">4</button><button class="num-btn" onclick="inputSudokuNum(5)">5</button>
+        <button class="num-btn" onclick="inputSudokuNum(6)">6</button><button class="num-btn" onclick="inputSudokuNum(7)">7</button><button class="num-btn" onclick="inputSudokuNum(8)">8</button><button class="num-btn" onclick="inputSudokuNum(9)">9</button><button class="num-btn" onclick="inputSudokuNum(0)">⌫</button>
+      </div>
+      <div style="text-align:center;"><button class="btn-outline" id="sudoku-notes-btn" onclick="toggleSudokuNotes()">✏️ Notes Mode: OFF</button></div>
+    </div>
+  </section>
+
+  <!-- WORD BUILDER -->
+  <section id="view-builder" class="view">
+    <div class="game-header"><h1>Word Builder</h1><p class="game-instructions">Tap the letter tiles to build words of 3 or more letters.</p></div>
+    <div class="controls-bar">
+      <span style="font-weight:700;">Score: <span id="builder-score">0</span></span>
+      <span style="font-weight:700;">Found: <span id="builder-count">0</span> / <span id="builder-total">0</span></span>
+      <button class="btn-primary" onclick="startBuilder()">New Game</button>
+    </div>
+    <div class="builder-box">
+      <div id="builder-current" class="builder-current"></div>
+      <div id="builder-tiles" class="builder-tiles"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button class="btn-outline" onclick="clearBuilderCurrent()">Clear</button>
+        <button class="btn-yellow" onclick="shuffleBuilderTiles()">Shuffle</button>
+        <button class="btn-blue" onclick="hintBuilder()">Hint</button>
+        <button class="btn-primary" onclick="submitBuilderWord()">Submit</button>
+      </div>
+      <div id="builder-msg" class="message-banner"></div>
+      <div class="found-words-box"><strong>Words Found:</strong><div id="builder-found" class="found-tags"></div></div>
+    </div>
+  </section>
+
+  <!-- SOLO SCRABBLE -->
+  <section id="view-scrabble" class="view">
+    <div class="game-header"><h1>Solo Scrabble</h1><p class="game-instructions">Tap a tile in your rack, then tap the board. First word must cover ★.</p></div>
+    <div class="controls-bar">
+      <button class="btn-primary" onclick="startScrabble()">New Game</button>
+    </div>
+    <div class="scrabble-scores">
+      <div class="score-pill active-turn" id="sc-player-pill">Nana: <span id="sc-player-score">0</span></div>
+      <div class="score-pill" id="sc-cpu-pill">Computer: <span id="sc-cpu-score">0</span></div>
+      <div class="score-pill">Bag: <span id="sc-bag-count">0</span></div>
+    </div>
+    <div id="scrabble-msg" class="message-banner"></div>
+    <div class="scrabble-board-wrap"><div id="scrabble-board" class="scrabble-board"></div></div>
+    <div id="scrabble-rack" class="scrabble-rack"></div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+      <button class="btn-primary" onclick="submitScrabbleMove()">Submit Word</button>
+      <button class="btn-outline" onclick="recallScrabbleTiles()">Recall Tiles</button>
+      <button class="btn-yellow" onclick="exchangeScrabbleTiles()">Exchange All</button>
+      <button class="btn-blush" onclick="passScrabbleTurn()">Pass Turn</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const WORD_LIST_3 = ["ACE","ACT","ADD","AGE","AGO","AID","AIM","AIR","ALL","AND","ANT","ANY","APE","APT","ARC","ARE","ARK","ARM","ART","ASH","ASK","ATE","AWE","BAD","BAG","BAN","BAR","BAT","BAY","BED","BEE","BEG","BET","BID","BIG","BIN","BIT","BOW","BOX","BOY","BUD","BUG","BUN","BUS","BUT","BUY","CAB","CAN","CAP","CAR","CAT","COB","COD","COG","COP","COT","COW","CRY","CUB","CUD","CUP","CUR","CUT","DAD","DAM","DAY","DEN","DEW","DID","DIE","DIG","DIM","DIN","DIP","DOG","DOT","DRY","DUE","DUG","DUO","DYE","EAR","EAT","EEL","EGG","ELF","ELK","ELM","END","ERA","EVE","EYE","FAN","FAR","FAT","FED","FEE","FEW","FIG","FIN","FIR","FIT","FIX","FLY","FOG","FOR","FOX","FRY","FUN","FUR","GAP","GAS","GEL","GEM","GET","GIG","GIN","GOD","GOT","GUM","GUN","GUT","GUY","GYM","HAD","HAM","HAS","HAT","HAY","HEN","HER","HEY","HID","HIM","HIP","HIS","HIT","HOB","HOG","HOP","HOT","HOW","HUB","HUE","HUG","HUM","HUT","ICE","ICY","ILL","IMP","INK","INN","ION","IRE","IRK","IVY","JAM","JAR","JAW","JAY","JET","JIG","JOB","JOG","JOY","JUG","KEY","KID","KIN","KIT","LAB","LAD","LAG","LAP","LAW","LAX","LAY","LEA","LED","LEG","LET","LID","LIE","LIP","LIT","LOG","LOT","LOW","LUG","MAD","MAN","MAP","MAR","MAT","MAW","MAY","MEN","MET","MID","MIX","MOB","MOD","MOM","MOP","MUD","MUG","NAB","NAG","NAP","NAY","NET","NEW","NIB","NIL","NIP","NIT","NOD","NOR","NOT","NOW","NUN","NUT","OAK","OAR","OAT","ODD","ODE","OFF","OFT","OIL","OLD","ONE","OPT","ORB","ORE","OUR","OUT","OWE","OWL","OWN","PAD","PAL","PAN","PAR","PAT","PAW","PAY","PEA","PEG","PEN","PEP","PER","PET","PEW","PIE","PIG","PIN","PIT","PLY","POD","POP","POT","PRO","PRY","PUB","PUG","PUN","PUP","PUT","RAG","RAM","RAN","RAP","RAT","RAW","RAY","RED","REP","RIB","RID","RIG","RIM","RIP","ROB","ROD","ROE","ROT","ROW","RUB","RUG","RUM","RUN","RUT","RYE","SAD","SAG","SAP","SAT","SAW","SAY","SEA","SEE","SET","SEW","SHE","SHY","SIN","SIP","SIR","SIS","SIT","SIX","SKI","SKY","SLY","SOB","SOD","SON","SOP","SOW","SOY","SPA","SPY","STY","SUB","SUE","SUM","SUN","SUP","TAB","TAD","TAG","TAN","TAP","TAR","TAT","TAX","TEA","TEN","THE","THY","TIC","TIE","TIN","TIP","TOE","TOG","TON","TOO","TOP","TOT","TOW","TOY","TRY","TUB","TUG","TWO","URN","USE","VAN","VAT","VET","VEX","VIA","VIE","VOW","WAD","WAG","WAR","WAS","WAX","WAY","WEB","WED","WEE","WET","WHO","WHY","WIG","WIN","WIT","WOE","WOK","WON","WOO","WOW","WRY","YAK","YAM","YAP","YAW","YEA","YES","YET","YEW","ZAP","ZED","ZEN","ZIP","ZOO"];
+const WORD_LIST_4 = ["ABLE","ACID","ACRE","AGED","ALSO","AREA","ARMY","AUNT","AWAY","BABY","BACK","BAKE","BALL","BAND","BANK","BARK","BARN","BASE","BATH","BEAM","BEAN","BEAR","BEAT","BEEN","BEER","BELL","BELT","BEND","BEST","BIKE","BILL","BIRD","BITE","BLOW","BLUE","BOAT","BODY","BOIL","BOLD","BONE","BOOK","BOOT","BORE","BORN","BOSS","BOTH","BOWL","BULB","BULK","BUMP","BURN","BUSY","CAFE","CAGE","CAKE","CALL","CALM","CAME","CAMP","CARD","CARE","CART","CASE","CASH","CAST","CAVE","CELL","CHAT","CHEF","CHIN","CHIP","CITY","CLAM","CLAP","CLAY","CLIP","CLUB","CLUE","COAL","COAT","CODE","COIN","COLD","COMB","COME","COOK","COOL","COPE","COPY","CORD","CORE","CORN","COST","COZY","CREW","CROP","CROW","CUBE","CURE","CURL","CUTE","DAMP","DARE","DARK","DASH","DATA","DATE","DAWN","DAYS","DEAD","DEAF","DEAL","DEAR","DEBT","DECK","DEED","DEEP","DEER","DESK","DIAL","DICE","DIET","DINE","DIRT","DISH","DIVE","DOCK","DOES","DOLL","DOME","DONE","DOOR","DOSE","DOVE","DOWN","DRAW","DREW","DROP","DRUM","DUCK","DUEL","DUET","DULL","DUMB","DUMP","DUNE","DUSK","DUST","DUTY","EACH","EARN","EASE","EAST","EASY","ECHO","EDGE","EDIT","ELSE","EVEN","EVER","EVIL","EXAM","EXIT","FACE","FACT","FADE","FAIL","FAIR","FALL","FAME","FARM","FAST","FATE","FEAR","FEED","FEEL","FEET","FELL","FELT","FILE","FILL","FILM","FIND","FINE","FIRE","FIRM","FISH","FIST","FIVE","FLAG","FLAT","FLEA","FLEW","FLOW","FOAM","FOLD","FOLK","FOND","FOOD","FOOL","FOOT","FORK","FORM","FORT","FOUL","FOUR","FREE","FROG","FROM","FUEL","FULL","FUME","FUND","FUSE","GAIN","GAME","GATE","GAVE","GAZE","GEAR","GIFT","GIRL","GIVE","GLAD","GLOW","GLUE","GOAL","GOAT","GOES","GOLD","GOLF","GONE","GOOD","GOWN","GRAB","GRAY","GREW","GRID","GRIN","GRIP","GROW","GULF","GUST","HACK","HAIL","HAIR","HALF","HALL","HALT","HAND","HANG","HARD","HARM","HATE","HAVE","HAWK","HEAD","HEAL","HEAP","HEAR","HEAT","HEEL","HELD","HELP","HERB","HERD","HERE","HERO","HIDE","HIGH","HIKE","HILL","HINT","HIRE","HOLD","HOLE","HOME","HOOD","HOOK","HOPE","HORN","HOSE","HOST","HOUR","HUGE","HUNG","HUNT","HURT","HYMN","IDEA","IDLE","INCH","INFO","INTO","IRON","ISLE","ITEM","JADE","JAIL","JAZZ","JERK","JOIN","JOKE","JUMP","JUNE","JURY","JUST","KEEN","KEEP","KEPT","KICK","KILL","KIND","KING","KISS","KITE","KNEE","KNEW","KNIT","KNOB","KNOT","KNOW","LACE","LACK","LADY","LAID","LAKE","LAMB","LAMP","LAND","LANE","LAST","LATE","LAWN","LAZY","LEAD","LEAF","LEAK","LEAN","LEAP","LEFT","LEND","LENS","LESS","LIAR","LICK","LIFE","LIFT","LIKE","LILY","LIME","LIMP","LINE","LINK","LION","LIST","LIVE","LOAD","LOAF","LOAN","LOCK","LOFT","LONE","LONG","LOOK","LOOP","LORD","LOSE","LOSS","LOST","LOUD","LOVE","LUCK","LUMP","LUNG","LURE","MADE","MAID","MAIL","MAIN","MAKE","MALE","MALL","MANY","MARK","MASK","MASS","MATE","MAZE","MEAL","MEAN","MEAT","MEEK","MEET","MELT","MEMO","MEND","MENU","MERE","MESH","MESS","MICE","MILD","MILE","MILK","MILL","MIND","MINE","MINT","MISS","MIST","MODE","MOLD","MOLE","MOOD","MOON","MORE","MOSS","MOST","MOTH","MOVE","MUCH","MULE","MUSE","MUST","MYTH","NAIL","NAME","NAVY","NEAR","NEAT","NECK","NEED","NEST","NEWS","NEXT","NICE","NINE","NODE","NOON","NOSE","NOTE","NOUN","OATH","OBEY","ODDS","OILY","OKAY","OMEN","ONCE","ONLY","ONTO","OPEN","ORAL","OVEN","OVER","OXEN","PACE","PACK","PAGE","PAID","PAIL","PAIN","PAIR","PALE","PALM","PANE","PARK","PART","PASS","PAST","PATH","PAVE","PEAK","PEAR","PEAS","PEEL","PEER","PEST","PICK","PIER","PILE","PILL","PINE","PINK","PINT","PIPE","PITY","PLAN","PLAY","PLEA","PLOT","PLOW","PLUG","PLUM","PLUS","POEM","POET","POKE","POLE","POLL","POND","PONY","POOL","POOR","PORK","PORT","POSE","POST","POUR","PRAY","PREY","PULL","PUMP","PURE","PUSH","QUIT","QUIZ","RACE","RACK","RAFT","RAGE","RAID","RAIL","RAIN","RAKE","RANG","RANK","RARE","RATE","READ","REAL","REAP","REAR","REED","REEL","RELY","RENT","REST","RICE","RICH","RIDE","RING","RIOT","RIPE","RISE","RISK","ROAD","ROAM","ROAR","ROBE","ROCK","RODE","ROLE","ROLL","ROOF","ROOM","ROOT","ROPE","ROSE","ROSY","RULE","RUNG","RUSH","RUST","SAFE","SAGE","SAID","SAIL","SAKE","SALE","SALT","SAME","SAND","SANE","SANG","SANK","SAVE","SCAN","SCAR","SEAL","SEAM","SEAT","SEED","SEEK","SEEM","SEEN","SELF","SELL","SEND","SENT","SHED","SHIN","SHIP","SHOE","SHOP","SHOT","SHOW","SHUT","SICK","SIDE","SIGH","SIGN","SILK","SINK","SITE","SIZE","SKIN","SKIP","SLAM","SLAP","SLED","SLIM","SLIP","SLOT","SLOW","SNAP","SNOW","SOAK","SOAP","SOAR","SOCK","SODA","SOFA","SOFT","SOIL","SOLD","SOLE","SOME","SONG","SOON","SORE","SORT","SOUL","SOUP","SOUR","SPIN","SPIT","SPOT","SPUN","STAR","STAY","STEM","STEP","STEW","STIR","STOP","STUB","STUD","SUCH","SUIT","SUNG","SUNK","SURE","SWAM","SWAN","SWAP","SWIM","TACK","TAIL","TAKE","TALE","TALK","TALL","TAME","TANK","TAPE","TASK","TEAM","TEAR","TELL","TEND","TENT","TERM","TEST","TEXT","THAN","THAT","THEM","THEN","THEY","THIN","THIS","THUS","TICK","TIDE","TIDY","TIED","TIER","TILE","TILL","TILT","TIME","TINY","TIRE","TOAD","TOES","TOIL","TOLD","TOLL","TOMB","TONE","TOOK","TOOL","TORE","TORN","TOSS","TOUR","TOWN","TRAM","TRAP","TRAY","TREE","TREK","TRIM","TRIO","TRIP","TRUE","TUBE","TUCK","TUNE","TURN","TWIG","TWIN","TYPE","UGLY","UNDO","UNIT","UNTO","UPON","URGE","USED","USER","VAIN","VALE","VANE","VARY","VASE","VAST","VEIL","VEIN","VENT","VERB","VERY","VEST","VETO","VIEW","VINE","VOID","VOTE","WADE","WAGE","WAIL","WAIT","WAKE","WALK","WALL","WAND","WANT","WARD","WARM","WARN","WASH","WASP","WAVE","WAVY","WAYS","WEAK","WEAR","WEED","WEEK","WEEP","WELD","WELL","WELT","WENT","WERE","WEST","WHAT","WHEN","WHIM","WHIP","WIDE","WIFE","WILD","WILL","WILT","WIND","WINE","WING","WINK","WIPE","WIRE","WISE","WISH","WITH","WOKE","WOLF","WOOD","WOOL","WORD","WORE","WORK","WORM","WORN","WRAP","WREN","YARD","YARN","YAWN","YEAR","YELL","YOGA","YOKE","YOUR","YULE","ZERO","ZEST","ZINC","ZONE","ZOOM"];
+const WORD_LIST_5 = ["ABOUT","ABOVE","ACTOR","ACUTE","ADMIT","ADOPT","ADULT","AFTER","AGAIN","AGENT","AGREE","AHEAD","ALARM","ALBUM","ALERT","ALIVE","ALLOW","ALONE","ALONG","ALTER","AMONG","ANGEL","ANGER","ANGLE","ANGRY","APART","APPLE","APPLY","ARENA","ARGUE","ARISE","ARRAY","ASIDE","ASSET","AUDIO","AUDIT","AVOID","AWAKE","AWARD","AWARE","BADLY","BAKER","BASES","BASIC","BASIS","BEACH","BEGAN","BEGIN","BEING","BELOW","BENCH","BERRY","BIRTH","BLACK","BLADE","BLAME","BLANK","BLAST","BLEED","BLEND","BLESS","BLIND","BLOCK","BLOOD","BLOOM","BOARD","BOAST","BONUS","BOOST","BOOTH","BOUND","BRAIN","BRAND","BRASS","BRAVE","BREAD","BREAK","BREED","BRICK","BRIDE","BRIEF","BRING","BROAD","BROKE","BROWN","BRUSH","BUILD","BUILT","BUNCH","BURST","BUYER","CABIN","CABLE","CAKES","CANDY","CARGO","CARRY","CARVE","CATCH","CAUSE","CHAIN","CHAIR","CHALK","CHARM","CHART","CHASE","CHEAP","CHECK","CHEEK","CHEER","CHESS","CHEST","CHIEF","CHILD","CHINA","CHOSE","CIVIL","CLAIM","CLASS","CLEAN","CLEAR","CLERK","CLICK","CLIFF","CLIMB","CLOCK","CLOSE","CLOTH","CLOUD","COACH","COAST","COCOA","COLOR","COMET","CORAL","COUCH","COUGH","COULD","COUNT","COURT","COVER","CRAFT","CRANE","CRASH","CRAZY","CREAM","CREST","CRISP","CROSS","CROWD","CROWN","CRUEL","CRUSH","CRUST","CURVE","CYCLE","DAILY","DAIRY","DAISY","DANCE","DATED","DEALT","DEATH","DELAY","DEPTH","DIARY","DINER","DIRTY","DOING","DONOR","DOUBT","DOZEN","DRAFT","DRAIN","DRAMA","DRANK","DREAM","DRESS","DRIED","DRIFT","DRILL","DRINK","DRIVE","DROVE","DROWN","EAGER","EARLY","EARTH","EATEN","EIGHT","ELDER","ELECT","EMPTY","ENDED","ENEMY","ENJOY","ENTER","ENTRY","EQUAL","ERROR","EVENT","EVERY","EXACT","EXIST","EXTRA","FAITH","FALSE","FANCY","FAVOR","FEAST","FENCE","FERRY","FEVER","FIBER","FIELD","FIFTH","FIFTY","FIGHT","FINAL","FIRST","FIXED","FLAME","FLASH","FLEET","FLESH","FLOAT","FLOCK","FLOOD","FLOOR","FLOUR","FLUID","FOCUS","FORCE","FORGE","FORTH","FORTY","FORUM","FOUND","FRAME","FRANK","FRESH","FRONT","FROST","FRUIT","FUNNY","GIANT","GIVEN","GLADE","GLASS","GLIDE","GLOBE","GLOVE","GRACE","GRADE","GRAIN","GRAND","GRANT","GRAPE","GRAPH","GRASP","GRASS","GRAVE","GREAT","GREEN","GREET","GRIEF","GRILL","GRIND","GROUP","GROVE","GROWN","GUARD","GUESS","GUEST","GUIDE","GUILT","HABIT","HAPPY","HARDY","HARSH","HASTE","HAVEN","HEART","HEAVY","HEDGE","HELLO","HENCE","HOBBY","HONEY","HONOR","HORSE","HOTEL","HOUSE","HUMAN","HUMOR","HURRY","IDEAL","IMAGE","INDEX","INNER","INPUT","IRONY","ISSUE","IVORY","JELLY","JEWEL","JOINT","JOLLY","JUDGE","JUICE","JUMBO","KNACK","KNEEL","KNIFE","KNOCK","KNOWN","LABEL","LABOR","LARGE","LASER","LATER","LAUGH","LAYER","LEARN","LEAST","LEAVE","LEGAL","LEMON","LEVEL","LIGHT","LIMIT","LINEN","LIVER","LOCAL","LODGE","LOGIC","LOOSE","LOVER","LOWER","LOYAL","LUCKY","LUNCH","LYRIC","MAGIC","MAJOR","MAKER","MAPLE","MARCH","MARRY","MATCH","MAYBE","MAYOR","MEANT","MEDAL","MEDIA","MELON","MERCY","MERIT","MERRY","METAL","METER","MIGHT","MINOR","MINUS","MODEL","MOIST","MONEY","MONTH","MORAL","MOTOR","MOUNT","MOUSE","MOUTH","MOVIE","MUSIC","NAIVE","NARROW","NAVAL","NERVE","NEVER","NIGHT","NINTH","NOBLE","NOISE","NORTH","NOTED","NOVEL","NURSE","OCEAN","OFFER","OFTEN","OLIVE","ONION","OPERA","ORBIT","ORDER","OTHER","OUGHT","OUTER","OWNER","PAINT","PANEL","PANIC","PAPER","PARTY","PASTA","PATCH","PAUSE","PEACE","PEACH","PEARL","PEDAL","PENNY","PERCH","PHASE","PHONE","PHOTO","PIANO","PIECE","PILOT","PINCH","PITCH","PIVOT","PIXEL","PIZZA","PLACE","PLAIN","PLANE","PLANT","PLATE","PLAZA","PLEAD","POINT","POLAR","PORCH","POUND","POWER","PRESS","PRICE","PRIDE","PRIME","PRINT","PRIOR","PRIZE","PROOF","PROUD","PROVE","PULSE","PUNCH","PUPIL","PURSE","QUILT","QUITE","QUOTE","RADIO","RAISE","RANCH","RANGE","RAPID","RATIO","REACH","REACT","READY","REALM","RELAX","REPLY","RHYME","RIDER","RIDGE","RIGHT","RIGID","RIVER","ROAST","ROBIN","ROBOT","ROCKY","ROUGE","ROUGH","ROUND","ROUTE","ROYAL","RUGBY","RULER","RURAL","SALAD","SALON","SALTY","SANDY","SAUCE","SCALE","SCARE","SCARF","SCENE","SCENT","SCOOP","SCOPE","SCORE","SCOUT","SCRAP","SENSE","SERVE","SEVEN","SHADE","SHAKE","SHALL","SHAME","SHAPE","SHARE","SHARK","SHARP","SHAWL","SHEEP","SHEET","SHELF","SHELL","SHIFT","SHINE","SHIRT","SHOCK","SHOOT","SHORE","SHORT","SHOUT","SHOWN","SHRUB","SIGHT","SILLY","SINCE","SIXTH","SIXTY","SIZED","SKILL","SKIRT","SLEEP","SLEPT","SLICE","SLIDE","SLOPE","SMALL","SMART","SMELL","SMILE","SMOKE","SNACK","SNAKE","SOLID","SOLVE","SORRY","SOUND","SOUTH","SPACE","SPARE","SPARK","SPEAK","SPEED","SPELL","SPEND","SPENT","SPICE","SPILL","SPINE","SPLIT","SPOKE","SPOON","SPORT","SPRAY","STACK","STAFF","STAGE","STAIN","STAIR","STAKE","STAMP","STAND","STARE","START","STATE","STEAM","STEEL","STEEP","STEER","STICK","STILL","STOCK","STONE","STOOD","STORE","STORM","STORY","STOVE","STRAP","STRAW","STRIP","STUCK","STUDY","STUFF","STYLE","SUGAR","SUITE","SUNNY","SUPER","SWAMP","SWEAR","SWEAT","SWEET","SWEPT","SWIFT","SWING","SWIRL","SWORD","SYRUP","TABLE","TASTE","TASTY","TEACH","TEETH","TEMPO","TENTH","THANK","THEME","THERE","THESE","THICK","THIEF","THING","THINK","THIRD","THORN","THOSE","THREE","THREW","THROW","THUMB","TIGER","TIGHT","TIMER","TIRED","TITLE","TOAST","TODAY","TOKEN","TOPIC","TORCH","TOTAL","TOUCH","TOUGH","TOWEL","TOWER","TRACE","TRACK","TRADE","TRAIL","TRAIN","TRAIT","TRASH","TREAT","TREND","TRIAL","TRIBE","TRICK","TRIED","TROOP","TRUCK","TRULY","TRUNK","TRUST","TRUTH","TULIP","TUMOR","TWEET","TWICE","TWIST","ULTRA","UNCLE","UNDER","UNION","UNITE","UNITY","UNTIL","UPPER","UPSET","URBAN","USUAL","UTTER","VAGUE","VALID","VALUE","VALVE","VAULT","VIDEO","VIGOR","VISIT","VITAL","VIVID","VOCAL","VOICE","VOTER","WAGON","WAIST","WASTE","WATCH","WATER","WEARY","WEAVE","WEDGE","WHALE","WHEAT","WHEEL","WHERE","WHICH","WHILE","WHITE","WHOLE","WHOSE","WIDEN","WIDER","WIDTH","WINCH","WINDY","WORLD","WORRY","WORSE","WORST","WORTH","WOULD","WOUND","WOVEN","WRIST","WRITE","WRONG","WROTE","YACHT","YIELD","YOUNG","YOUTH","ZEBRA"];
+const WORD_LIST_6 = ["ABROAD","ACCEPT","ACCESS","ACROSS","ACTION","ACTIVE","ACTUAL","ADVICE","ADVISE","AFFORD","AFRAID","AGENCY","AGENDA","ALMOST","ALWAYS","AMOUNT","ANIMAL","ANNUAL","ANSWER","ANYONE","APPEAL","APPEAR","AROUND","ARRIVE","ARTIST","ASPECT","ASSIST","ASSUME","ATTACH","ATTACK","ATTEND","AUGUST","AUTHOR","AUTUMN","AVENUE","BACKUP","BAKERY","BANANA","BANKER","BARELY","BARREL","BASKET","BATTLE","BEAUTY","BECAME","BECOME","BEFORE","BEHALF","BEHIND","BELIEF","BELONG","BESIDE","BETTER","BEYOND","BISHOP","BLANKET","BLOSSOM","BORDER","BOTTLE","BOTTOM","BOUGHT","BOUNCE","BRANCH","BREATH","BREEZE","BRIDGE","BRIGHT","BROKEN","BRONZE","BRUNCH","BUBBLE","BUCKET","BUDGET","BUFFER","BUFFET","BUNDLE","BURDEN","BUTTER","BUTTON","CABINET","CAMERA","CANDLE","CANVAS","CANYON","CARBON","CAREER","CARPET","CARROT","CASTLE","CASUAL","CATTLE","CAUGHT","CELERY","CEMENT","CENTER","CENTRE","CEREAL","CHANCE","CHANGE","CHAPEL","CHARGE","CHARITY","CHEESE","CHERRY","CHILLY","CHOICE","CHOOSE","CHURCH","CINEMA","CIRCLE","CLOVER","COFFEE","COFFIN","COLLAR","COLONY","COLOUR","COLUMN","COMEDY","COMMON","COOKIE","COOPER","COPPER","CORNER","COTTON","COUPLE","COURSE","COUSIN","CREATE","CREDIT","CRISIS","CUSTOM","DAMAGE","DANCER","DANGER","DEBATE","DECADE","DECIDE","DEFEAT","DEFEND","DEGREE","DEMAND","DEPEND","DESERT","DESIGN","DESIRE","DETAIL","DETECT","DEVICE","DEVOTE","DINING","DINNER","DIRECT","DOCTOR","DOLLAR","DOMAIN","DONATE","DOUBLE","DRAGON","DRAWER","DRIVEN","DRIVER","DURING","EASILY","EATING","EDITOR","EFFECT","EFFORT","EIGHTH","EITHER","EMERGE","EMPIRE","EMPLOY","ENABLE","ENERGY","ENGINE","ENOUGH","ENSURE","ENTIRE","ENTITY","ESCAPE","ESTATE","ETHNIC","EXCEED","EXCEPT","EXCESS","EXPAND","EXPECT","EXPERT","EXPORT","EXTEND","EXTENT","FABRIC","FACTOR","FAILED","FAIRLY","FAMILY","FAMOUS","FARMER","FATHER","FAVOUR","FELLOW","FEMALE","FINGER","FINISH","FLIGHT","FLOWER","FLYING","FOLLOW","FOREST","FORGET","FORMAL","FORMAT","FORMER","FOSTER","FOURTH","FRENCH","FRIEND","FROZEN","FUTURE","GALAXY","GARDEN","GARLIC","GATHER","GENTLE","GIFTED","GINGER","GLOBAL","GOLDEN","GRANNY","GRAVEL","GROUND","GROWTH","GUILTY","GUITAR","HANDLE","HAPPEN","HARBOR","HARDLY","HAZARD","HEALTH","HEAVEN","HEIGHT","HELMET","HIDDEN","HIGHLY","HOLDER","HOLLOW","HONEST","HONOUR","HOPEFUL","HORROR","HUMBLE","HUNGER","HUNTER","IGNORE","IMPACT","IMPORT","IMPOSE","INCOME","INDEED","INDOOR","INFANT","INFORM","INJURY","INSECT","INSIDE","INTACT","INTEND","INTENT","INVEST","INVITE","ISLAND","ITSELF","JACKET","JIGSAW","JOCKEY","JUNGLE","JUNIOR","KEEPER","KETTLE","KITTEN","KNIGHT","LADDER","LAGOON","LANTERN","LAUNCH","LAWYER","LEADER","LEAGUE","LEAVES","LEGACY","LENTIL","LESSON","LETTER","LIGHTS","LIKELY","LINKED","LIQUID","LISTEN","LITTLE","LIVING","LOCATE","LONELY","LOVELY","LUXURY","MAGNET","MAINLY","MAKEUP","MANAGE","MANNER","MARBLE","MARGIN","MARINE","MARKET","MASTER","MATTER","MATURE","MEADOW","MEDIUM","MEMBER","MEMORY","MENTAL","MERELY","METHOD","MIDDLE","MIGHTY","MILLER","MINUTE","MIRROR","MISTER","MOBILE","MODERN","MODEST","MOMENT","MONKEY","MORNING","MOTHER","MOTION","MOVING","MUFFIN","MUSEUM","MUTUAL","MYSELF","NATION","NATIVE","NATURE","NEARBY","NEARLY","NEPHEW","NESTLE","NICKEL","NOODLE","NORMAL","NOTICE","NOTION","NUMBER","OBJECT","OBTAIN","OFFICE","OFFSET","ONLINE","OPTION","ORANGE","ORIGIN","ORPHAN","OUTFIT","OUTPUT","OXYGEN","OYSTER","PACKET","PADDLE","PALACE","PANTRY","PARADE","PARCEL","PARENT","PARISH","PARROT","PARTLY","PASTEL","PASTRY","PATENT","PATROL","PATTERN","PEANUT","PEBBLE","PENCIL","PEOPLE","PEPPER","PERIOD","PERMIT","PERSON","PHRASE","PICKLE","PICNIC","PILLOW","PIRATE","PLANET","PLAYER","PLEASE","PLENTY","POCKET","POETRY","POLICE","POLICY","POLITE","POTATO","POTTER","POWDER","PRAISE","PRAYER","PREFER","PRETTY","PRINCE","PRISON","PROFIT","PROPER","PROVEN","PUBLIC","PURPLE","PURSUE","PUZZLE","QUARTER","RABBIT","RADISH","RAISIN","RANDOM","RANGER","RATHER","READER","REALLY","REASON","RECALL","RECENT","RECIPE","RECORD","REDUCE","REFORM","REFUGE","REGARD","REGION","REJECT","RELATE","RELIEF","REMAIN","REMARK","REMEDY","REMIND","REMOTE","REMOVE","REPAIR","REPEAT","REPORT","RESCUE","RESULT","RETAIL","RETAIN","RETIRE","RETURN","REVEAL","REVIEW","REWARD","RHYTHM","RIBBON","RIDDLE","RISING","ROBUST","ROCKET","ROLLER","ROWING","RUBBER","RULING","RUNNER","SADDLE","SAFETY","SALMON","SAMPLE","SANDAL","SAUCER","SAVING","SCENERY","SCHEME","SCHOOL","SCREEN","SCRIPT","SEARCH","SEASON","SECOND","SECRET","SECTOR","SECURE","SELECT","SENIOR","SERIES","SETTLE","SEVERE","SHADOW","SHALLOW","SHOWER","SHRIMP","SIGNAL","SILVER","SIMPLE","SIMPLY","SINGER","SINGLE","SISTER","SKETCH","SLIGHT","SMOOTH","SOCCER","SOCIAL","SOCKET","SOFTEN","SOFTLY","SOLELY","SOURCE","SPEECH","SPHERE","SPIRIT","SPLASH","SPONGE","SPREAD","SPRING","SQUARE","STABLE","STAIRS","STATIC","STATUE","STATUS","STEADY","STITCH","STREAM","STREET","STRESS","STRICT","STRIKE","STRING","STRONG","STUDIO","STUPID","SUBMIT","SUBTLE","SUDDEN","SUMMER","SUMMIT","SUNSET","SUPPLY","SURELY","SURVEY","SWITCH","SYMBOL","SYSTEM","TABLET","TACKLE","TAILOR","TALENT","TARGET","TAUGHT","TEAPOT","TEMPLE","TENNIS","THOUGHT","THREAD","THRILL","THRONE","THROWN","TICKET","TIMBER","TISSUE","TOMATO","TONGUE","TRAVEL","TREATY","TUNNEL","TURKEY","TURTLE","TWELVE","TWENTY","UNABLE","UNIQUE","UNITED","UNLESS","UNLIKE","UPDATE","UPWARD","USEFUL","VALLEY","VELVET","VENDOR","VESSEL","VICTOR","VIEWER","VILLAGE","VIOLET","VIOLIN","VISUAL","VOLUME","WAITER","WALKER","WALLET","WALNUT","WANDER","WARMTH","WASHED","WEALTH","WEAPON","WEEKLY","WEIGHT","WHISKY","WINDOW","WINNER","WINTER","WISDOM","WITHIN","WONDER","WOODEN","WORKER","WORTHY","WRITER","YELLOW","YOGURT"];
+const WORD_LIST_7 = ["ABILITY","ABSENCE","ACADEMY","ACCOUNT","ACHIEVE","ACQUIRE","ADDRESS","ADVANCE","AIRPORT","ALCOHOL","ALREADY","ANOTHER","ANXIETY","ANXIOUS","APOLOGY","APPEARS","APPLIED","APPROVE","ARRANGE","ARRIVAL","ARTICLE","ATTEMPT","AVERAGE","AWESOME","BALANCE","BALLOON","BANKING","BARGAIN","BATTERY","BEARING","BECAUSE","BEDROOM","BELIEVE","BENEATH","BENEFIT","BETWEEN","BICYCLE","BILLION","BISCUIT","BLANKET","BLOSSOM","BROTHER","BUILDER","CABINET","CALENDAR","CAPABLE","CAPITAL","CAPTAIN","CAPTURE","CAREFUL","CARRIER","CARTOON","CEILING","CENTRAL","CENTURY","CERTAIN","CHAMBER","CHANNEL","CHAPTER","CHARITY","CHICKEN","CHIMNEY","CIRCUIT","CLASSIC","CLIMATE","CLOTHES","CLUSTER","COASTER","COMFORT","COMMAND","COMMENT","COMPACT","COMPANY","COMPARE","COMPETE","COMPLEX","CONCEPT","CONCERN","CONCERT","CONDUCT","CONFIRM","CONNECT","CONSENT","CONSIST","CONTACT","CONTAIN","CONTENT","CONTEST","CONTEXT","CONTROL","CONVERT","COOKING","CORRECT","COTTAGE","COUNCIL","COUNTER","COUNTRY","COURAGE","COVERED","CREATOR","CRICKET","CROWDED","CRYSTAL","CULTURE","CURIOUS","CURRENT","CURTAIN","CUSHION","DANCING","DEALING","DECIDED","DEFAULT","DEFENSE","DELIGHT","DELIVER","DENSITY","DEPOSIT","DESERVE","DESKTOP","DESTINY","DEVELOP","DIAMOND","DIGITAL","DILEMMA","DISABLE","DISPLAY","DISPUTE","DISTANT","DOLPHIN","DRAWING","DRESSER","DRIVING","DROUGHT","ECONOMY","EDITION","ELDERLY","ELEMENT","EMERALD","EMOTION","ENDLESS","ENHANCE","EVENING","EXACTLY","EXAMINE","EXAMPLE","EXCITED","EXECUTE","EXHIBIT","EXPENSE","EXPLAIN","EXPLORE","EXPRESS","EXTREME","FACTORY","FACULTY","FAILURE","FALLING","FASHION","FEATURE","FEDERAL","FEELING","FICTION","FIFTEEN","FILLING","FINALLY","FINANCE","FINDING","FISHING","FITNESS","FLORIST","FOREIGN","FOREVER","FORMULA","FORTUNE","FORWARD","FOUNDER","FREEDOM","FRIENDS","GALLERY","GARBAGE","GARLAND","GENERAL","GENETIC","GETAWAY","GIRAFFE","GLIMPSE","GOODBYE","GRADUAL","GRAMMAR","GRANITE","GREATER","GROCERY","HABITAT","HAPPILY","HARVEST","HEALTHY","HEARING","HELPFUL","HISTORY","HOLIDAY","HONESTY","HORIZON","HOUSING","HOWEVER","HUNDRED","HUSBAND","IMAGINE","IMPROVE","INCLUDE","INITIAL","INQUIRY","INSIGHT","INSPIRE","INSTALL","INSTANT","INSTEAD","INVALID","INVOLVE","JEWELRY","JOURNEY","JUSTICE","KEYNOTE","KINGDOM","KITCHEN","KNITTING","LANTERN","LARGELY","LAUNDRY","LAUGHTER","LEADING","LEARNED","LEATHER","LECTURE","LEISURE","LETTUCE","LIBERAL","LIBRARY","LICENSE","LIMITED","LISTING","LOBSTER","LOGICAL","LOYALTY","LUGGAGE","MACHINE","MAGICAL","MAILBOX","MANAGER","MANSION","MAPPING","MARRIED","MASSAGE","MAXIMUM","MEANING","MEASURE","MEDICAL","MEETING","MELODY","MESSAGE","MINERAL","MINIMUM","MIRACLE","MISSING","MISSION","MISTAKE","MIXTURE","MONITOR","MONTHLY","MORNING","MUFFINS","MUSTARD","MYSTERY","NATURAL","NEITHER","NETWORK","NEUTRAL","NOTABLE","NOTHING","NUCLEAR","NUMERAL","NURSERY","OBVIOUS","OCTOBER","OFFENSE","OFFICER","OPENING","OPINION","ORCHARD","ORGANIC","OUTCOME","OUTDOOR","OUTLINE","OUTLOOK","OUTSIDE","OVERALL","PACKAGE","PAINTER","PANCAKE","PARKING","PARTIAL","PARTNER","PASSAGE","PASSING","PASSION","PATIENT","PATTERN","PAYMENT","PEACOCK","PELICAN","PENALTY","PENGUIN","PERFECT","PERFORM","PERHAPS","PICTURE","PILGRIM","PIONEER","PITCHER","PLASTIC","PLEASURE","POCKETS","POPULAR","PORTION","POSTAGE","POTTERY","POULTRY","PREMIER","PREMIUM","PREPARE","PRESENT","PREVENT","PRIMARY","PRINTER","PRIVACY","PRIVATE","PROBLEM","PROCEED","PROCESS","PRODUCE","PRODUCT","PROFILE","PROGRAM","PROJECT","PROMISE","PROMOTE","PROTECT","PROTEST","PROVIDE","PUDDING","PUMPKIN","PURPOSE","QUALITY","QUARTER","QUICKLY","QUIETLY","RAILWAY","RAINBOW","READING","REALITY","REALIZE","RECEIPT","RECEIVE","RECOVER","REFLECT","REGULAR","RELATED","RELEASE","REMOVAL","REPLACE","REQUEST","REQUIRE","RESERVE","RESOLVE","RESPECT","RESPOND","RESTORE","REVENUE","REVERSE","ROMANCE","ROOSTER","ROUTINE","SAILING","SCISSOR","SCOOTER","SCRATCH","SEASIDE","SECTION","SEGMENT","SERIOUS","SERVICE","SESSION","SETTING","SEVENTY","SEVERAL","SHAMPOO","SHELTER","SHERBET","SILENCE","SIMILAR","SINCERE","SKATING","SLIPPER","SMILING","SOCIETY","SOLDIER","SOMEHOW","SOMEONE","SPARROW","SPEAKER","SPECIAL","SPINACH","SPONSOR","STATION","STOMACH","STORAGE","STRANGE","STRETCH","STUDENT","SUBJECT","SUCCESS","SUGGEST","SUMMARY","SUNBEAM","SUNFLOW","SUPPORT","SUPPOSE","SUPREME","SURFACE","SURGERY","SURPLUS","SWEATER","SWIMMER","SYMPATHY","TEACHER","TEENAGE","TENSION","TEXTURE","THEATER","THERAPY","THOUGHT","THROUGH","THUNDER","TONIGHT","TOWARDS","TRAFFIC","TRAILER","TRAINER","TROUBLE","TUESDAY","TYPICAL","UNIFORM","UNKNOWN","UNUSUAL","UPGRADE","UTILITY","VACANCY","VANILLA","VARIETY","VARIOUS","VEHICLE","VENTURE","VERSION","VETERAN","VICTORY","VILLAGE","VINTAGE","VIRTUAL","VISIBLE","VISITOR","VITAMIN","VOLTAGE","WAITING","WALKING","WARNING","WARRANT","WEATHER","WEBSITE","WEDDING","WEEKEND","WELCOME","WESTERN","WHISPER","WHISTLE","WILLING","WINNING","WISHFUL","WITHOUT","WITNESS","WORKING","WORKOUT","WRITING","YOUNGER"];
+const SCRAMBLE_BANK = [
+  {w:"GARDEN",h:"A place where flowers and vegetables grow."},{w:"TEAPOT",h:"Used to steep and pour hot tea."},{w:"KITCHEN",h:"The room where meals are cooked."},{w:"QUILT",h:"A cozy, stitched bed covering."},{w:"BISCUIT",h:"A soft, flaky baked bread or cookie."},{w:"SUNRISE",h:"When the sun comes up in the morning."},{w:"MEADOW",h:"An open field of grass and wildflowers."},{w:"COTTAGE",h:"A small, cozy house in the country."},{w:"LANTERN",h:"A portable lamp with a protective case."},{w:"BLOSSOM",h:"A flower on a tree or bush."},{w:"LIBRARY",h:"A quiet place full of books to borrow."},{w:"PILLOW",h:"You rest your head on this when sleeping."},{w:"MUFFIN",h:"A small, cup-shaped baked treat."},{w:"RIBBON",h:"A narrow strip of fabric used for bows."},{w:"CANDLE",h:"Wax with a wick that gives off soft light."},{w:"BASKET",h:"A woven container for carrying things."},{w:"SWEATER",h:"A warm knitted top for chilly days."},{w:"RAINBOW",h:"A colorful arc in the sky after rain."},{w:"ORCHARD",h:"A piece of land planted with fruit trees."},{w:"HONEY",h:"A sweet golden liquid made by bees."},{w:"MAPLE",h:"A tree famous for its syrup and autumn leaves."},{w:"TULIP",h:"A cup-shaped spring flower."},{w:"DAISY",h:"A white flower with a yellow center."},{w:"BUTTER",h:"A creamy yellow spread made from milk."},{w:"CHEESE",h:"A dairy food aged in wheels or blocks."},{w:"COOKIE",h:"A sweet flat baked treat."},{w:"PANCAKE",h:"A flat round breakfast cake topped with syrup."},{w:"CINNAMON",h:"A warm spice used in apple pie."},{w:"AUTUMN",h:"The season when leaves turn gold and fall."},{w:"BREEZE",h:"A gentle, pleasant wind."},{w:"HOLIDAY",h:"A special day of celebration."},{w:"MEMORY",h:"A treasured moment kept in your mind."},{w:"COMFORT",h:"A feeling of warmth and ease."},{w:"WELCOME",h:"A friendly greeting to a guest."}
+];
+const MASTER_DICT = new Set([...WORD_LIST_3, ...WORD_LIST_4, ...WORD_LIST_5, ...WORD_LIST_6, ...WORD_LIST_7, ...SCRAMBLE_BANK.map(x => x.w)]);
+
+const onlineCache = (() => {
+  try { return JSON.parse(localStorage.getItem('nanaDictCache') || '{}'); } catch (e) { return {}; }
+})();
+async function isValidWordWithFallback(word, allowOnline) {
+  const w = word.toUpperCase();
+  if (MASTER_DICT.has(w)) return true;
+  if (Object.prototype.hasOwnProperty.call(onlineCache, w)) return onlineCache[w];
+  if (!allowOnline || !navigator.onLine) return false;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w.toLowerCase())}`, { signal: controller.signal });
+    clearTimeout(timer);
+    const ok = res.ok;
+    onlineCache[w] = ok;
+    try { localStorage.setItem('nanaDictCache', JSON.stringify(onlineCache)); } catch (e) {}
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+let stats = { gamesPlayed: 0, wordleStreak: 0, wordleBestStreak: 0, builderBest: 0, wheelSolved: 0 };
+function loadStats() {
+  try { const raw = localStorage.getItem('nanaStudioStats'); if (raw) stats = Object.assign(stats, JSON.parse(raw)); } catch (e) {}
+  updateStatsUI();
+}
+function saveStats() {
+  try { localStorage.setItem('nanaStudioStats', JSON.stringify(stats)); } catch (e) {}
+  updateStatsUI();
+}
+function updateStatsUI() {
+  document.getElementById('stat-played').textContent = stats.gamesPlayed;
+  document.getElementById('stat-wordle-streak').textContent = stats.wordleBestStreak;
+  document.getElementById('stat-builder-best').textContent = stats.builderBest;
+  document.getElementById('stat-wheel-solved').textContent = stats.wheelSolved;
+}
+function resetAllStats() {
+  if (confirm("Are you sure you want to reset all of Nana's saved statistics?")) {
+    stats = { gamesPlayed: 0, wordleStreak: 0, wordleBestStreak: 0, builderBest: 0, wheelSolved: 0 };
+    saveStats();
+  }
+}
+
+let currentView = 'home';
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  currentView = name;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function openGame(name) {
+  showView(name);
+  if (name === 'wheel' && !wwState.words.length) startWheel();
+  if (name === 'wordle' && !wState.active) startWordle();
+  if (name === 'scramble' && !scState.current) resetScrambleGame();
+  if (name === 'sudoku' && !suState.board.length) startSudoku();
+  if (name === 'builder' && !bState.letters.length) startBuilder();
+  if (name === 'scrabble' && !scrState.initialized) startScrabble();
+}
+function setMsg(id, text, type = 'info') {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'message-banner show msg-' + type;
+}
+function clearMsg(id) {
+  const el = document.getElementById(id);
+  el.className = 'message-banner';
+  el.textContent = '';
+}
+function randItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function canFormWord(word, poolStr) {
+  const arr = poolStr.split('');
+  for (const ch of word) { const idx = arr.indexOf(ch); if (idx === -1) return false; arr.splice(idx, 1); }
+  return true;
+}
+
+/* =====================================================================
+   GAME 0: WORD WHEEL (6–10 WORD CROSSWORD, WHOLE-WORD MATCHING)
+   ===================================================================== */
+const wwState = {
+  letters: [],
+  order: [],
+  dragging: false,
+  didDrag: false,
+  words: [],          // [{ word, r, c, horiz, cells: ["r,c", ...], solved: false }]
+  solvedWords: new Set(),
+  revealed: new Set(),
+  bonus: new Set(),
+  rows: 0,
+  cols: 0,
+  grid: []
+};
+
+function buildCrosswordFromPool(baseWord, candidates) {
+  const SIZE = 13;
+  const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+  const placed = [];
+
+  function canPlace(word, r, c, horiz) {
+    const dr = horiz ? 0 : 1;
+    const dc = horiz ? 1 : 0;
+    const endR = r + dr * (word.length - 1);
+    const endC = c + dc * (word.length - 1);
+    if (r < 0 || c < 0 || endR >= SIZE || endC >= SIZE) return false;
+
+    // Must not touch immediately before start or after end along word axis
+    const prevR = r - dr, prevC = c - dc;
+    const nextR = endR + dr, nextC = endC + dc;
+    if (prevR >= 0 && prevC >= 0 && grid[prevR][prevC]) return false;
+    if (nextR < SIZE && nextC < SIZE && grid[nextR][nextC]) return false;
+
+    let crosses = 0;
+    for (let i = 0; i < word.length; i++) {
+      const rr = r + dr * i;
+      const cc = c + dc * i;
+      const existing = grid[rr][cc];
+      if (existing) {
+        if (existing !== word[i]) return false;
+        crosses++;
+      } else {
+        // Check side neighbors so adjacent parallel words don't accidentally merge
+        const side1R = horiz ? rr - 1 : rr;
+        const side1C = horiz ? cc : cc - 1;
+        const side2R = horiz ? rr + 1 : rr;
+        const side2C = horiz ? cc : cc + 1;
+        if (side1R >= 0 && side1C >= 0 && grid[side1R][side1C]) return false;
+        if (side2R < SIZE && side2C < SIZE && grid[side2R][side2C]) return false;
+      }
+    }
+    return placed.length === 0 ? true : crosses >= 1;
+  }
+
+  function placeWord(word, r, c, horiz) {
+    const dr = horiz ? 0 : 1;
+    const dc = horiz ? 1 : 0;
+    const cells = [];
+    for (let i = 0; i < word.length; i++) {
+      const rr = r + dr * i;
+      const cc = c + dc * i;
+      grid[rr][cc] = word[i];
+      cells.push(`${rr},${cc}`);
+    }
+    placed.push({ word, r, c, horiz, cells, solved: false });
+  }
+
+  const startC = Math.max(0, Math.floor((SIZE - baseWord.length) / 2));
+  placeWord(baseWord, 6, startC, true);
+
+  for (const word of shuffle(candidates)) {
+    if (placed.length >= 10) break;
+    if (placed.some(p => p.word === word)) continue;
+
+    const spotOptions = [];
+    for (const anchor of placed) {
+      const aDr = anchor.horiz ? 0 : 1;
+      const aDc = anchor.horiz ? 1 : 0;
+      const nextHoriz = !anchor.horiz;
+      for (let i = 0; i < anchor.word.length; i++) {
+        const ch = anchor.word[i];
+        const ar = anchor.r + aDr * i;
+        const ac = anchor.c + aDc * i;
+        for (let j = 0; j < word.length; j++) {
+          if (word[j] !== ch) continue;
+          const sr = nextHoriz ? ar : ar - j;
+          const sc = nextHoriz ? ac - j : ac;
+          if (canPlace(word, sr, sc, nextHoriz)) {
+            spotOptions.push({ r: sr, c: sc, horiz: nextHoriz });
+          }
+        }
+      }
+    }
+    if (spotOptions.length) {
+      const chosen = randItem(spotOptions);
+      placeWord(word, chosen.r, chosen.c, chosen.horiz);
+    }
+  }
+
+  // Trim empty outer rows/cols
+  let minR = SIZE, maxR = -1, minC = SIZE, maxC = -1;
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+    if (grid[r][c]) {
+      if (r < minR) minR = r;
+      if (r > maxR) maxR = r;
+      if (c < minC) minC = c;
+      if (c > maxC) maxC = c;
+    }
+  }
+
+  const trimmedGrid = Array.from({ length: maxR - minR + 1 }, (_, r) =>
+    Array.from({ length: maxC - minC + 1 }, (_, c) => grid[minR + r][minC + c])
+  );
+
+  const trimmedWords = placed.map(p => ({
+    word: p.word,
+    r: p.r - minR,
+    c: p.c - minC,
+    horiz: p.horiz,
+    cells: p.cells.map(key => {
+      const [rr, cc] = key.split(',').map(Number);
+      return `${rr - minR},${cc - minC}`;
+    }),
+    solved: false
+  }));
+
+  return { grid: trimmedGrid, words: trimmedWords, rows: trimmedGrid.length, cols: trimmedGrid[0].length };
+}
+
+function startWheel() {
+  const basePool = WORD_LIST_7.concat(WORD_LIST_6);
+  let bestLayout = null;
+  let chosenBase = '';
+
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const base = randItem(basePool);
+    const matches = [...MASTER_DICT].filter(
+      w => w.length >= 3 && w.length <= base.length && w !== base && canFormWord(w, base)
+    );
+    if (matches.length < 5) continue;
+    const layout = buildCrosswordFromPool(base, matches);
+    if (layout.words.length >= 6) {
+      bestLayout = layout;
+      chosenBase = base;
+      break;
+    }
+    if (!bestLayout || layout.words.length > bestLayout.words.length) {
+      bestLayout = layout;
+      chosenBase = base;
+    }
+  }
+
+  if (!bestLayout) {
+    chosenBase = "GARDEN";
+    bestLayout = buildCrosswordFromPool(chosenBase, ["GRADE","RANGE","DARE","EARN","READ","NEAR","GEAR","AGED"]);
+  }
+
+  wwState.letters = shuffle(chosenBase.split(''));
+  wwState.order = [];
+  wwState.dragging = false;
+  wwState.didDrag = false;
+  wwState.words = bestLayout.words;
+  wwState.solvedWords = new Set();
+  wwState.revealed = new Set();
+  wwState.bonus = new Set();
+  wwState.rows = bestLayout.rows;
+  wwState.cols = bestLayout.cols;
+  wwState.grid = bestLayout.grid;
+
+  clearMsg('wheel-msg');
+  renderWheelAll();
+}
+
+function recomputeRevealedCells() {
+  const set = new Set();
+  for (const w of wwState.words) {
+    if (w.solved) {
+      for (const key of w.cells) set.add(key);
+    }
+  }
+  wwState.revealed = set;
+}
+
+function updateWheelUI() {
+  document.getElementById('wheel-preview').textContent = wwState.order.map(i => wwState.letters[i]).join('');
+  document.querySelectorAll('#wheel-stage .wheel-letter-btn').forEach(btn => {
+    const idx = Number(btn.dataset.idx);
+    btn.classList.toggle('picked', wwState.order.includes(idx));
+  });
+}
+
+function renderWheelAll() {
+  const gridEl = document.getElementById('wheel-grid');
+  gridEl.style.gridTemplateColumns = `repeat(${wwState.cols}, auto)`;
+  gridEl.innerHTML = '';
+
+  for (let r = 0; r < wwState.rows; r++) {
+    for (let c = 0; c < wwState.cols; c++) {
+      const ch = wwState.grid[r][c];
+      const cell = document.createElement('div');
+      cell.className = 'ww-cell';
+      if (!ch) {
+        cell.classList.add('empty');
+      } else if (wwState.revealed.has(`${r},${c}`)) {
+        cell.classList.add('revealed');
+        cell.textContent = ch;
+      } else {
+        cell.classList.add('slot');
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+
+  const solvedCount = wwState.words.filter(w => w.solved).length;
+  document.getElementById('wheel-progress').textContent = `${solvedCount} / ${wwState.words.length}`;
+
+  const stage = document.getElementById('wheel-stage');
+  stage.innerHTML = '';
+  const n = wwState.letters.length;
+  const radius = stage.clientWidth ? stage.clientWidth * 0.34 : 84;
+  const center = stage.clientWidth ? stage.clientWidth / 2 : 125;
+
+  wwState.letters.forEach((ch, idx) => {
+    const angle = (idx / n) * Math.PI * 2 - Math.PI / 2;
+    const x = center + Math.cos(angle) * radius;
+    const y = center + Math.sin(angle) * radius;
+    const btn = document.createElement('button');
+    btn.className = 'wheel-letter-btn' + (wwState.order.includes(idx) ? ' picked' : '');
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+    btn.textContent = ch;
+    btn.dataset.idx = idx;
+    btn.onpointerdown = (e) => {
+      e.preventDefault();
+      wwState.dragging = true;
+      wwState.didDrag = false;
+      toggleWheelLetter(idx);
+    };
+    stage.appendChild(btn);
+  });
+
+  stage.onpointermove = (e) => {
+    if (!wwState.dragging) return;
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    if (target && target.dataset && target.dataset.idx !== undefined) {
+      const idx = Number(target.dataset.idx);
+      if (!wwState.order.includes(idx)) {
+        wwState.didDrag = true;
+        wwState.order.push(idx);
+        updateWheelUI();
+      }
+    }
+  };
+  window.onpointerup = () => {
+    if (!wwState.dragging) return;
+    const wasDrag = wwState.didDrag;
+    wwState.dragging = false;
+    wwState.didDrag = false;
+    if (wasDrag && wwState.order.length >= 3) submitWheelWord();
+  };
+
+  document.getElementById('wheel-bonus-count').textContent = wwState.bonus.size;
+  document.getElementById('wheel-bonus-tags').innerHTML = [...wwState.bonus].map(w => `<span class="bonus-tag">${w}</span>`).join('');
+  updateWheelUI();
+}
+
+function toggleWheelLetter(idx) {
+  if (wwState.order.includes(idx)) wwState.order = wwState.order.filter(i => i !== idx);
+  else wwState.order.push(idx);
+  updateWheelUI();
+}
+function clearWheelSelection() { wwState.order = []; updateWheelUI(); }
+function shuffleWheel() { wwState.letters = shuffle(wwState.letters); wwState.order = []; renderWheelAll(); }
+
+function hintWheel() {
+  const unsolved = wwState.words.filter(w => !w.solved);
+  if (!unsolved.length) return;
+  const pick = randItem(unsolved);
+  pick.solved = true;
+  wwState.solvedWords.add(pick.word);
+  recomputeRevealedCells();
+  setMsg('wheel-msg', `Hint filled "${pick.word}"!`, 'info');
+  renderWheelAll();
+}
+
+async function submitWheelWord() {
+  const word = wwState.order.map(i => wwState.letters[i]).join('');
+  wwState.order = [];
+  if (word.length < 3) { setMsg('wheel-msg', 'Select a whole word of at least 3 letters.', 'warn'); updateWheelUI(); return; }
+
+  const matchingEntries = wwState.words.filter(w => w.word === word);
+  if (matchingEntries.length > 0) {
+    const newlySolved = matchingEntries.filter(w => !w.solved);
+    if (newlySolved.length === 0) {
+      setMsg('wheel-msg', `You already found "${word}"!`, 'info');
+    } else {
+      newlySolved.forEach(w => { w.solved = true; });
+      wwState.solvedWords.add(word);
+      recomputeRevealedCells();
+      setMsg('wheel-msg', `Wonderful! "${word}" filled ${newlySolved.length} spot${newlySolved.length > 1 ? 's' : ''}!`, 'success');
+      if (wwState.words.every(w => w.solved)) {
+        stats.gamesPlayed++; stats.wheelSolved++; saveStats();
+        setMsg('wheel-msg', 'Bravo, Nana! You completed the whole crossword!', 'success');
+      }
+    }
+  } else if (wwState.bonus.has(word)) {
+    setMsg('wheel-msg', `Already collected "${word}" as a bonus word.`, 'info');
+  } else {
+    const allowOnline = document.getElementById('wheel-online-check').checked;
+    const ok = canFormWord(word, wwState.letters.join('')) && await isValidWordWithFallback(word, allowOnline);
+    if (ok) { wwState.bonus.add(word); setMsg('wheel-msg', `Bonus word! "${word}" saved.`, 'success'); }
+    else { setMsg('wheel-msg', `"${word}" isn't on the crossword or in the dictionary.`, 'error'); }
+  }
+  renderWheelAll();
+}
+
+/* =====================================================================
+   WORDLE, SCRAMBLE, SUDOKU, BUILDER, SCRABBLE (UNLIMITED REPLAYS)
+   ===================================================================== */
+const wState = { active: false, len: 5, answer: '', guesses: [], current: '', keyStates: {}, over: false };
+function getWordlePool(len, diff) {
+  const base = len === 4 ? WORD_LIST_4 : len === 6 ? WORD_LIST_6 : len === 7 ? WORD_LIST_7 : WORD_LIST_5;
+  if (diff === 'easy') return base.slice(0, Math.max(20, Math.floor(base.length * 0.45)));
+  if (diff === 'hard') return base.slice(Math.floor(base.length * 0.4));
+  return base;
+}
+function startWordle() {
+  wState.len = parseInt(document.getElementById('wordle-len').value, 10);
+  wState.answer = randItem(getWordlePool(wState.len, document.getElementById('wordle-diff').value));
+  wState.guesses = []; wState.current = ''; wState.keyStates = {}; wState.over = false; wState.active = true;
+  clearMsg('wordle-msg'); renderWordleBoard(); renderWordleKeyboard();
+}
+function evalWordleGuess(guess, answer) {
+  const res = Array(guess.length).fill('absent'), ans = answer.split(''), g = guess.split('');
+  for (let i = 0; i < g.length; i++) if (g[i] === ans[i]) { res[i] = 'correct'; ans[i] = null; g[i] = null; }
+  for (let i = 0; i < g.length; i++) if (g[i] !== null) { const idx = ans.indexOf(g[i]); if (idx !== -1) { res[i] = 'present'; ans[idx] = null; } }
+  return res;
+}
+function renderWordleBoard() {
+  const b = document.getElementById('wordle-board'); b.innerHTML = '';
+  for (let r = 0; r < 6; r++) {
+    const row = document.createElement('div'); row.className = 'wordle-row'; row.style.gridTemplateColumns = `repeat(${wState.len}, 1fr)`;
+    const g = wState.guesses[r] || ''; const ev = g ? evalWordleGuess(g, wState.answer) : [];
+    for (let c = 0; c < wState.len; c++) {
+      const t = document.createElement('div'); t.className = 'wordle-tile';
+      if (g) { t.textContent = g[c]; t.classList.add(ev[c]); }
+      else if (r === wState.guesses.length && !wState.over && wState.current[c]) { t.textContent = wState.current[c]; t.classList.add('filled'); }
+      row.appendChild(t);
+    }
+    b.appendChild(row);
+  }
+}
+function renderWordleKeyboard() {
+  const kb = document.getElementById('wordle-keyboard'); kb.innerHTML = '';
+  [['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['ENTER','Z','X','C','V','B','N','M','⌫']].forEach(r => {
+    const row = document.createElement('div'); row.className = 'kb-row';
+    r.forEach(k => {
+      const btn = document.createElement('button'); btn.className = 'kb-key' + ((k==='ENTER'||k==='⌫')?' wide':'');
+      btn.textContent = k; if (wState.keyStates[k]) btn.classList.add(wState.keyStates[k]);
+      btn.onclick = () => handleWordleKey(k); row.appendChild(btn);
+    });
+    kb.appendChild(row);
+  });
+}
+function handleWordleKey(k) {
+  if (wState.over || currentView !== 'wordle') return;
+  if (k === '⌫' || k === 'BACKSPACE') { wState.current = wState.current.slice(0, -1); renderWordleBoard(); return; }
+  if (k === 'ENTER') {
+    if (wState.current.length !== wState.len) return setMsg('wordle-msg', `Enter ${wState.len} letters.`, 'warn');
+    const ev = evalWordleGuess(wState.current, wState.answer), rank = { absent: 1, present: 2, correct: 3 };
+    for (let i = 0; i < wState.len; i++) { const ch = wState.current[i]; if (!wState.keyStates[ch] || rank[ev[i]] > rank[wState.keyStates[ch]]) wState.keyStates[ch] = ev[i]; }
+    wState.guesses.push(wState.current);
+    const won = wState.current === wState.answer; wState.current = ''; clearMsg('wordle-msg');
+    if (won) { wState.over = true; stats.gamesPlayed++; stats.wordleStreak++; stats.wordleBestStreak = Math.max(stats.wordleBestStreak, stats.wordleStreak); saveStats(); setMsg('wordle-msg', `Wonderful! You guessed ${wState.answer}!`, 'success'); }
+    else if (wState.guesses.length >= 6) { wState.over = true; stats.gamesPlayed++; stats.wordleStreak = 0; saveStats(); setMsg('wordle-msg', `The word was ${wState.answer}.`, 'error'); }
+    renderWordleBoard(); renderWordleKeyboard(); return;
+  }
+  if (/^[A-Z]$/.test(k) && wState.current.length < wState.len) { wState.current += k; renderWordleBoard(); }
+}
+document.addEventListener('keydown', (e) => { if (currentView === 'wordle' && !e.ctrlKey && !e.metaKey) { const k = e.key.toUpperCase(); if (k === 'ENTER' || k === 'BACKSPACE' || /^[A-Z]$/.test(k)) handleWordleKey(k); } });
+
+const scState = { score: 0, solved: 0, current: null };
+function resetScrambleGame() { scState.score = 0; scState.solved = 0; document.getElementById('scramble-score').textContent = '0'; document.getElementById('scramble-solved').textContent = '0'; nextScrambleWord(); }
+function nextScrambleWord() {
+  scState.current = randItem(SCRAMBLE_BANK);
+  let s = scState.current.w; for (let i = 0; i < 8; i++) { s = shuffle(scState.current.w.split('')).join(''); if (s !== scState.current.w) break; }
+  document.getElementById('scramble-word').textContent = s; document.getElementById('scramble-input').value = '';
+  document.getElementById('scramble-hint-box').classList.remove('show'); clearMsg('scramble-msg');
+}
+function showScrambleHint() { const b = document.getElementById('scramble-hint-box'); b.textContent = 'Hint: ' + scState.current.h; b.classList.add('show'); }
+function submitScramble() {
+  const v = document.getElementById('scramble-input').value.trim().toUpperCase(); if (!v) return;
+  if (v === scState.current.w) { scState.score += 10; scState.solved++; stats.gamesPlayed++; saveStats(); document.getElementById('scramble-score').textContent = scState.score; document.getElementById('scramble-solved').textContent = scState.solved; setMsg('scramble-msg', `Lovely! "${scState.current.w}"!`, 'success'); setTimeout(nextScrambleWord, 1000); }
+  else setMsg('scramble-msg', 'Not quite—try again or tap Hint.', 'error');
+}
+function skipScramble() { setMsg('scramble-msg', `Skipped! Word: ${scState.current.w}.`, 'info'); setTimeout(nextScrambleWord, 1000); }
+
+const suState = { solution: [], puzzle: [], board: [], notes: [], selected: -1, notesMode: false };
+function generateSudokuSolution() {
+  const b = Array(81).fill(0);
+  const valid = (p, n) => { const r = Math.floor(p/9), c = p%9, br = Math.floor(r/3)*3, bc = Math.floor(c/3)*3; for (let i=0;i<9;i++) if (b[r*9+i]===n||b[i*9+c]===n||b[(br+Math.floor(i/3))*9+(bc+i%3)]===n) return false; return true; };
+  const solve = (p) => { if (p===81) return true; for (const n of shuffle([1,2,3,4,5,6,7,8,9])) if (valid(p,n)) { b[p]=n; if (solve(p+1)) return true; b[p]=0; } return false; };
+  solve(0); return b;
+}
+function startSudoku() {
+  const diff = document.getElementById('sudoku-diff').value;
+  suState.solution = generateSudokuSolution(); suState.puzzle = suState.solution.slice();
+  const rem = diff === 'easy' ? 32 : diff === 'hard' ? 50 : 42;
+  shuffle([...Array(81).keys()]).slice(0, rem).forEach(i => suState.puzzle[i] = 0);
+  suState.board = suState.puzzle.slice(); suState.notes = Array.from({length:81}, () => new Set()); suState.selected = -1; suState.notesMode = false;
+  document.getElementById('sudoku-notes-btn').textContent = '✏️ Notes Mode: OFF'; clearMsg('sudoku-msg'); renderSudoku();
+}
+function renderSudoku() {
+  const el = document.getElementById('sudoku-board'); el.innerHTML = '';
+  const sel = suState.selected, sr = sel>=0?Math.floor(sel/9):-1, sc = sel>=0?sel%9:-1;
+  for (let i = 0; i < 81; i++) {
+    const r = Math.floor(i/9), c = i%9, cell = document.createElement('div'); cell.className = 'sudoku-cell';
+    if (c===2||c===5) cell.classList.add('border-right'); if (r===2||r===5) cell.classList.add('border-bottom');
+    if (suState.puzzle[i]) cell.classList.add('given'); else if (suState.board[i]) cell.classList.add('user-val');
+    if (i===sel) cell.classList.add('selected'); else if (sel>=0 && (r===sr || c===sc)) cell.classList.add('related');
+    cell.textContent = suState.board[i] || '';
+    cell.onclick = () => { suState.selected = i; renderSudoku(); }; el.appendChild(cell);
+  }
+}
+function toggleSudokuNotes() { suState.notesMode = !suState.notesMode; document.getElementById('sudoku-notes-btn').textContent = suState.notesMode ? '✏️ Notes Mode: ON' : '✏️ Notes Mode: OFF'; }
+function inputSudokuNum(n) {
+  const i = suState.selected; if (i<0 || suState.puzzle[i]) return;
+  suState.board[i] = n;
+  if (suState.board.every((v, idx) => v === suState.solution[idx])) { stats.gamesPlayed++; saveStats(); setMsg('sudoku-msg', 'Congratulations! Sudoku complete!', 'success'); }
+  renderSudoku();
+}
+function checkSudoku() {
+  const wrong = suState.board.filter((v,i)=>v&&v!==suState.solution[i]).length, empty = suState.board.filter(v=>!v).length;
+  setMsg('sudoku-msg', wrong ? `${wrong} square(s) don't match yet.` : empty ? `Looking good! ${empty} left.` : 'Perfect!', wrong ? 'error' : 'success');
+}
+function hintSudoku() {
+  const empties = [...Array(81).keys()].filter(i => suState.board[i] !== suState.solution[i]); if (!empties.length) return;
+  const p = randItem(empties); suState.board[p] = suState.solution[p]; suState.selected = p; renderSudoku();
+}
+
+const bState = { letters: [], usedIdx: [], found: [], possible: [], score: 0 };
+function startBuilder() {
+  const seed = randItem(WORD_LIST_7); bState.letters = shuffle(seed.split('')); bState.usedIdx = []; bState.found = []; bState.score = 0;
+  bState.possible = [...MASTER_DICT].filter(w => w.length >= 3 && w.length <= 7 && canFormWord(w, seed));
+  clearMsg('builder-msg'); renderBuilder();
+}
+function renderBuilder() {
+  document.getElementById('builder-score').textContent = bState.score;
+  document.getElementById('builder-count').textContent = bState.found.length;
+  document.getElementById('builder-total').textContent = bState.possible.length;
+  document.getElementById('builder-current').textContent = bState.usedIdx.map(i => bState.letters[i]).join('');
+  const el = document.getElementById('builder-tiles'); el.innerHTML = '';
+  bState.letters.forEach((ch, idx) => {
+    const t = document.createElement('div'); t.className = 'b-tile' + (bState.usedIdx.includes(idx)?' used':''); t.textContent = ch;
+    t.onclick = () => { bState.usedIdx = bState.usedIdx.includes(idx) ? bState.usedIdx.filter(i=>i!==idx) : [...bState.usedIdx, idx]; renderBuilder(); };
+    el.appendChild(t);
+  });
+  document.getElementById('builder-found').innerHTML = bState.found.map(w => `<span class="word-tag">${w}</span>`).join('');
+}
+function clearBuilderCurrent() { bState.usedIdx = []; renderBuilder(); }
+function shuffleBuilderTiles() { bState.letters = shuffle(bState.letters); bState.usedIdx = []; renderBuilder(); }
+function hintBuilder() { const rem = bState.possible.filter(w => !bState.found.includes(w)); if (rem.length) { const p = randItem(rem); setMsg('builder-msg', `Try a ${p.length}-letter word starting with "${p[0]}".`, 'info'); } }
+function submitBuilderWord() {
+  const w = bState.usedIdx.map(i => bState.letters[i]).join(''); bState.usedIdx = [];
+  if (w.length < 3) { setMsg('builder-msg', 'At least 3 letters.', 'warn'); renderBuilder(); return; }
+  if (bState.found.includes(w)) { setMsg('builder-msg', `Already found "${w}".`, 'warn'); renderBuilder(); return; }
+  if (!MASTER_DICT.has(w)) { setMsg('builder-msg', `"${w}" is not in our list.`, 'error'); renderBuilder(); return; }
+  const pts = w.length === 7 ? 15 : w.length === 6 ? 8 : w.length === 5 ? 5 : w.length === 4 ? 3 : 1;
+  bState.found.push(w); bState.score += pts; if (bState.score > stats.builderBest) { stats.builderBest = bState.score; saveStats(); }
+  setMsg('builder-msg', `"${w}" (+${pts} pts)`, 'success'); renderBuilder();
+}
+
+const SC_VALS = {A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10};
+const SC_DIST = "AAAAAAAAABBCCDDDDEEEEEEEEEEEEFFGGGHHIIIIIIIIIJKLLLLMMNNNNNNOOOOOOOOPPQRRRRRRSSSSTTTTTTUUUUVVWWXYYZ";
+const scrState = { initialized: false, board: [], bag: [], playerRack: [], cpuRack: [], playerScore: 0, cpuScore: 0, selectedRackIdx: -1, pending: [], turn: 'player', firstMove: true };
+function startScrabble() {
+  scrState.initialized = true; scrState.board = Array.from({length:15},()=>Array(15).fill(null)); scrState.bag = shuffle(SC_DIST.split(''));
+  scrState.playerRack = scrState.bag.splice(0,7); scrState.cpuRack = scrState.bag.splice(0,7); scrState.playerScore = 0; scrState.cpuScore = 0;
+  scrState.selectedRackIdx = -1; scrState.pending = []; scrState.turn = 'player'; scrState.firstMove = true; clearMsg('scrabble-msg'); renderScrabble();
+}
+function renderScrabble() {
+  document.getElementById('sc-player-score').textContent = scrState.playerScore; document.getElementById('sc-cpu-score').textContent = scrState.cpuScore; document.getElementById('sc-bag-count').textContent = scrState.bag.length;
+  const bEl = document.getElementById('scrabble-board'); bEl.innerHTML = '';
+  for (let r=0;r<15;r++) for (let c=0;c<15;c++) {
+    const cell = document.createElement('div'); cell.className = 'sc-cell';
+    const pend = scrState.pending.find(p=>p.r===r&&p.c===c), ch = pend ? pend.ch : scrState.board[r][c];
+    if (ch) { const t = document.createElement('div'); t.className = 'sc-tile'+(pend?' pending':''); t.innerHTML = `${ch}<sub>${SC_VALS[ch]||1}</sub>`; cell.appendChild(t); }
+    else if (r===7&&c===7) cell.textContent = '★';
+    cell.onclick = () => onScrabbleCellClick(r,c); bEl.appendChild(cell);
+  }
+  const rEl = document.getElementById('scrabble-rack'); rEl.innerHTML = '';
+  scrState.playerRack.forEach((ch,idx) => {
+    const rt = document.createElement('div'); rt.className = 'rack-tile'+(scrState.selectedRackIdx===idx?' selected':''); rt.innerHTML = `${ch}<sub>${SC_VALS[ch]||1}</sub>`;
+    rt.onclick = () => { if (scrState.turn==='player') { scrState.selectedRackIdx = scrState.selectedRackIdx===idx?-1:idx; renderScrabble(); } }; rEl.appendChild(rt);
+  });
+}
+function onScrabbleCellClick(r,c) {
+  if (scrState.turn !== 'player') return;
+  const pIdx = scrState.pending.findIndex(p=>p.r===r&&p.c===c);
+  if (pIdx !== -1) { scrState.playerRack.push(scrState.pending.splice(pIdx,1)[0].ch); renderScrabble(); return; }
+  if (scrState.board[r][c] || scrState.selectedRackIdx === -1) return;
+  scrState.pending.push({r, c, ch: scrState.playerRack.splice(scrState.selectedRackIdx,1)[0]}); scrState.selectedRackIdx = -1; renderScrabble();
+}
+function recallScrabbleTiles() { while (scrState.pending.length) scrState.playerRack.push(scrState.pending.pop().ch); scrState.selectedRackIdx = -1; renderScrabble(); }
+function submitScrabbleMove() {
+  if (scrState.turn !== 'player' || !scrState.pending.length) return;
+  if (scrState.firstMove && !scrState.pending.some(p=>p.r===7&&p.c===7)) return setMsg('scrabble-msg','First word must cover ★.','error');
+  const word = scrState.pending.map(p=>p.ch).join('');
+  const pts = scrState.pending.reduce((s,p)=>s+(SC_VALS[p.ch]||1),0);
+  scrState.pending.forEach(p=>{ scrState.board[p.r][p.c]=p.ch; }); scrState.pending = [];
+  scrState.playerScore += pts; scrState.firstMove = false;
+  while (scrState.playerRack.length < 7 && scrState.bag.length) scrState.playerRack.push(scrState.bag.pop());
+  stats.gamesPlayed++; saveStats(); setMsg('scrabble-msg', `Nana played "${word}" (+${pts})!`, 'success');
+  scrState.turn = 'cpu'; renderScrabble(); setTimeout(cpuScrabbleTurn, 800);
+}
+function exchangeScrabbleTiles() { recallScrabbleTiles(); scrState.bag.push(...scrState.playerRack.splice(0,7)); scrState.bag = shuffle(scrState.bag); while (scrState.playerRack.length<7&&scrState.bag.length) scrState.playerRack.push(scrState.bag.pop()); scrState.turn='cpu'; renderScrabble(); setTimeout(cpuScrabbleTurn, 800); }
+function passScrabbleTurn() { recallScrabbleTiles(); scrState.turn='cpu'; renderScrabble(); setTimeout(cpuScrabbleTurn, 800); }
+function cpuScrabbleTurn() {
+  const pool = scrState.cpuRack.join('');
+  const w = WORD_LIST_3.find(x => canFormWord(x, pool));
+  if (w) {
+    const r = 7, c = 6;
+    for (let i=0;i<w.length;i++) { if (!scrState.board[r][c+i]) { scrState.board[r][c+i]=w[i]; const idx=scrState.cpuRack.indexOf(w[i]); if (idx!==-1) scrState.cpuRack.splice(idx,1); } }
+    scrState.cpuScore += w.length * 2; while (scrState.cpuRack.length<7&&scrState.bag.length) scrState.cpuRack.push(scrState.bag.pop());
+    setMsg('scrabble-msg', `Computer played "${w}". Your turn!`, 'info');
+  } else setMsg('scrabble-msg', 'Computer passed. Your turn!', 'info');
+  scrState.turn = 'player'; renderScrabble();
+}
+
+loadStats();
+</script>
+<!-- ADD-ON: one-screen Word Wheel + full dictionary -->
+<style>
+  #view-wheel .game-instructions, #view-wheel label { display:none; }
+  #view-wheel .game-header { margin:0 0 6px; }
+  #view-wheel h1 { font-size:22px; margin:0; }
+  #view-wheel .controls-bar { padding:6px; gap:6px; margin-bottom:6px; font-size:15px; }
+  #view-wheel button:not(.wheel-letter-btn) { padding:6px 12px; font-size:15px; }
+  #view-wheel .message-banner { margin:4px auto; padding:4px 10px; min-height:0; font-size:15px; }
+  .wheel-layout { gap:6px; }
+  .wheel-grid { gap:3px; padding:6px; }
+  .wheel-grid .ww-cell { width:var(--cell,30px); height:var(--cell,30px); font-size:calc(var(--cell,30px) * .6); border-radius:5px; }
+  .wheel-spell-preview { min-height:34px; font-size:20px; padding:2px 16px; }
+  .wheel-stage { width:clamp(160px,26vh,220px); height:clamp(160px,26vh,220px); }
+  .wheel-letter-btn { width:44px; height:44px; margin:-22px 0 0 -22px; font-size:20px; padding:0; }
+  .container { padding-top:8px; }
+  @media (min-width:700px) {
+    .wheel-layout { display:grid; grid-template-columns:auto auto; justify-content:center; align-items:center; column-gap:28px; }
+    .wheel-grid { grid-column:1; grid-row:1 / span 4; }
+    .wheel-layout > :not(.wheel-grid) { grid-column:2; justify-self:center; }
+    .bonus-drawer { max-width:280px; }
+  }
+</style>
+<script>
+/* Full English word list (about 275,000 words), downloaded when the page opens */
+let FULL = null;
+fetch('https://cdn.jsdelivr.net/npm/an-array-of-english-words@2.0.0/index.json')
+  .then(r => r.json()).then(list => { FULL = new Set(list.map(w => w.toUpperCase())); })
+  .catch(() => {}); // if it fails, the game keeps using its built-in words
+
+const isWord = w => MASTER_DICT.has(w) || (FULL !== null && FULL.has(w));
+
+/* Word Wheel bonus words */
+const oldCheck = isValidWordWithFallback;
+isValidWordWithFallback = async (word, online) => isWord(word.toUpperCase()) || (!FULL && oldCheck(word, online));
+
+/* Word Builder */
+const oldBuilder = submitBuilderWord;
+submitBuilderWord = function () {
+  const w = bState.usedIdx.map(i => bState.letters[i]).join('');
+  const extra = !MASTER_DICT.has(w) && isWord(w);
+  if (extra) MASTER_DICT.add(w);
+  if (w.length >= 3 && isWord(w) && !bState.possible.includes(w)) bState.possible.push(w);
+  oldBuilder();
+  if (extra) MASTER_DICT.delete(w);
+};
+
+/* Wordle: reject non-words, and only pick answers of the right length */
+const oldPool = getWordlePool;
+getWordlePool = (len, diff) => oldPool(len, diff).filter(w => w.length === len);
+const oldKey = handleWordleKey;
+handleWordleKey = function (k) {
+  if (k === 'ENTER' && !wState.over && FULL && wState.current.length === wState.len && !isWord(wState.current))
+    return setMsg('wordle-msg', `"${wState.current}" isn't in the dictionary.`, 'error');
+  oldKey(k);
+};
+
+/* Scrabble: every word formed must be real */
+const oldScrabble = submitScrabbleMove;
+submitScrabbleMove = function () {
+  const p = scrState.pending;
+  if (scrState.turn !== 'player' || !p.length) return;
+  const bad = m => setMsg('scrabble-msg', m, 'error');
+  const at = (r, c) => (p.find(t => t.r === r && t.c === c) || {}).ch || (scrState.board[r] && scrState.board[r][c]);
+  const read = (r, c, dr, dc) => {
+    while (at(r - dr, c - dc)) { r -= dr; c -= dc; }
+    let word = '', cells = [];
+    while (at(r, c)) { word += at(r, c); cells.push([r, c]); r += dr; c += dc; }
+    return { word, cells };
+  };
+  const row = p.every(t => t.r === p[0].r), col = p.every(t => t.c === p[0].c);
+  if (!row && !col) return bad('Tiles must be in one straight line.');
+  let across = row;
+  if (p.length === 1) across = read(p[0].r, p[0].c, 0, 1).word.length > 1;
+  const d = across ? [0, 1] : [1, 0];
+  const main = read(p[0].r, p[0].c, d[0], d[1]);
+  if (!p.every(t => main.cells.some(([r, c]) => r === t.r && c === t.c))) return bad('No gaps allowed in your word.');
+  const words = [main, ...p.map(t => read(t.r, t.c, d[1], d[0]))].filter(x => x.word.length > 1);
+  if (!words.length) return bad('Words need at least 2 letters.');
+  const empty = scrState.board.every(line => line.every(x => !x));
+  const touches = words.some(x => x.cells.some(([r, c]) => scrState.board[r][c]));
+  if (!empty && !touches) return bad('Your word must connect to a word on the board.');
+  const wrong = words.find(x => !isWord(x.word));
+  if (wrong) return bad(`"${wrong.word}" isn't in the dictionary.`);
+  if (!empty) scrState.firstMove = false;
+  p.sort((a, b) => a.r - b.r || a.c - b.c);
+  oldScrabble();
+};
+
+/* Size the Word Wheel crossword to fit the screen */
+function fitWheel() {
+  if (currentView !== 'wheel' || !wwState.cols) return;
+  const grid = document.getElementById('wheel-grid'), stage = document.getElementById('wheel-stage');
+  const wide = window.innerWidth >= 700;
+  const top = grid.getBoundingClientRect().top + window.scrollY;
+  const below = wide ? 0 : stage.getBoundingClientRect().bottom - grid.getBoundingClientRect().bottom;
+  const h = (window.innerHeight - top - below - 24 - 3 * wwState.rows) / wwState.rows;
+  const room = document.getElementById('view-wheel').clientWidth - (wide ? 320 : 0);
+  const w = (room - 18 - 3 * wwState.cols) / wwState.cols;
+  grid.style.setProperty('--cell', Math.max(16, Math.min(34, Math.floor(Math.min(h, w)))) + 'px');
+}
+const oldRender = renderWheelAll;
+renderWheelAll = function () { oldRender(); fitWheel(); };
+window.addEventListener('resize', () => { if (currentView === 'wheel') renderWheelAll(); });
+</script>
+<script>
+/* Solo Scrabble computer: plays real crosswords that connect to the board */
+cpuScrabbleTurn = function () {
+  if (scrState.turn !== 'cpu') return;
+  const B = scrState.board, empty = B.every(l => l.every(x => !x));
+  const get = (r, c) => (B[r] && B[r][c]) || null;
+  const rack = {}; scrState.cpuRack.forEach(x => rack[x] = (rack[x] || 0) + 1);
+  const onBoard = new Set(B.flat().filter(Boolean));
+  // everyday words only, so the computer doesn't play obscure ones
+  const words = [...MASTER_DICT].filter(w => {
+    const need = {}; let extra = 0;
+    for (const ch of w) { need[ch] = (need[ch] || 0) + 1; if (need[ch] > (rack[ch] || 0)) { if (!onBoard.has(ch)) return false; extra++; } }
+    return w.length > 1 && extra <= 5;
+  });
+  const moves = [];
+  for (const w of words) for (const [dr, dc] of [[0, 1], [1, 0]])
+    for (let r = 0; r + dr * (w.length - 1) < 15; r++) for (let c = 0; c + dc * (w.length - 1) < 15; c++) {
+      if (get(r - dr, c - dc) || get(r + dr * w.length, c + dc * w.length)) continue;
+      const left = { ...rack }, placed = []; let ok = true, touches = false, star = false, score = 0;
+      for (let i = 0; i < w.length && ok; i++) {
+        const y = r + dr * i, x = c + dc * i, have = get(y, x);
+        score += SC_VALS[w[i]];
+        if (y === 7 && x === 7) star = true;
+        if (have) { ok = have === w[i]; touches = true; continue; }
+        if (!left[w[i]]) { ok = false; continue; }
+        left[w[i]]--; placed.push([y, x, w[i]]);
+        let a = '', b = '';
+        for (let k = 1; get(y - dc * k, x - dr * k); k++) a = get(y - dc * k, x - dr * k) + a;
+        for (let k = 1; get(y + dc * k, x + dr * k); k++) b += get(y + dc * k, x + dr * k);
+        if (a || b) { const cross = a + w[i] + b; ok = isWord(cross); touches = true; score += [...cross].reduce((s, ch) => s + SC_VALS[ch], 0); }
+      }
+      if (ok && placed.length && (empty ? star : touches)) moves.push({ w, placed, score: scScore(placed.map(([y, x, ch]) => ({ r: y, c: x, ch }))) });
+    }
+  if (moves.length) {
+    moves.sort((a, b) => b.score - a.score);
+    // EASINESS: the computer only plays short, modest words. Lower these two numbers to make it weaker.
+    const MAX_LETTERS = 6, MAX_POINTS = 24;
+    let easy = moves.filter(m => m.w.length <= MAX_LETTERS && m.score <= MAX_POINTS);
+    if (!easy.length) easy = moves.slice(-5); // otherwise one of its lowest scoring moves
+    const aim = 10 + Math.random() * 12; // average casual turn
+    easy.sort((a, b) => Math.abs(a.score - aim) - Math.abs(b.score - aim));
+    const m = easy[Math.floor(Math.random() * Math.min(5, easy.length))];
+    m.placed.forEach(([y, x, ch]) => { B[y][x] = ch; scrState.cpuRack.splice(scrState.cpuRack.indexOf(ch), 1); });
+    scrState.cpuScore += m.score; scrState.firstMove = false;
+    setMsg('scrabble-msg', `Computer played "${m.w}" (+${m.score}). Your turn!`, 'info');
+  } else {
+    if (scrState.bag.length) { scrState.bag = shuffle(scrState.bag.concat(scrState.cpuRack.splice(0))); }
+    setMsg('scrabble-msg', 'Computer swapped tiles or passed. Your turn!', 'info');
+  }
+  while (scrState.cpuRack.length < 7 && scrState.bag.length) scrState.cpuRack.push(scrState.bag.pop());
+  scrState.turn = 'player'; renderScrabble();
+};
+</script>
+<style>
+  .sc-cell.tw { background:#e8776b !important; } .sc-cell.dw { background:#f4b8c1 !important; }
+  .sc-cell.tl { background:#5b9bd5 !important; } .sc-cell.dl { background:#b9dcf2 !important; }
+  .sc-cell[data-b] { font-size:10px; font-weight:700; color:#3b2a20; }
+</style>
+<script>
+/* Traditional premium squares */
+function scBonus(r, c) {
+  const k = Math.min(r, 14 - r) + ',' + Math.min(c, 14 - c);
+  if (['0,0','0,7','7,0'].includes(k)) return 'tw';
+  if (['1,1','2,2','3,3','4,4','7,7'].includes(k)) return 'dw';
+  if (['1,5','5,1','5,5'].includes(k)) return 'tl';
+  if (['0,3','3,0','2,6','6,2','3,7','7,3','6,6'].includes(k)) return 'dl';
+  return '';
+}
+/* Score every word made by the new tiles; bonuses count only under new tiles */
+function scScore(tiles) {
+  const fresh = (r, c) => tiles.find(t => t.r === r && t.c === c);
+  const at = (r, c) => (fresh(r, c) || {}).ch || (scrState.board[r] && scrState.board[r][c]);
+  const seen = new Set(); let total = 0;
+  for (const t of tiles) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+    let r = t.r, c = t.c;
+    while (at(r - dr, c - dc)) { r -= dr; c -= dc; }
+    const key = [r, c, dr].join();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    let sum = 0, mult = 1, len = 0;
+    for (; at(r, c); r += dr, c += dc, len++) {
+      const b = fresh(r, c) ? scBonus(r, c) : '';
+      sum += SC_VALS[at(r, c)] * (b === 'dl' ? 2 : b === 'tl' ? 3 : 1);
+      mult *= b === 'dw' ? 2 : b === 'tw' ? 3 : 1;
+    }
+    if (len > 1) total += sum * mult;
+  }
+  return total + (tiles.length === 7 ? 50 : 0);
+}
+const plainRender = renderScrabble;
+renderScrabble = function () {
+  plainRender();
+  [...document.getElementById('scrabble-board').children].forEach((cell, i) => {
+    const r = Math.floor(i / 15), c = i % 15, b = scBonus(r, c);
+    if (!b) return;
+    cell.classList.add(b);
+    if (!cell.querySelector('.sc-tile') && !(r === 7 && c === 7)) { cell.dataset.b = b; cell.textContent = b.toUpperCase(); }
+  });
+};
+const checkedMove = submitScrabbleMove;
+submitScrabbleMove = function () {
+  if (scrState.turn !== 'player' || !scrState.pending.length) return;
+  const before = scrState.playerScore, pts = scScore(scrState.pending);
+  checkedMove();
+  if (scrState.turn === 'cpu') {
+    scrState.playerScore = before + pts;
+    setMsg('scrabble-msg', `Nice move, Nana! +${pts} points.`, 'success');
+    renderScrabble();
+  }
+};
+if (scrState.initialized) renderScrabble();
+</script>
+<script>
+/* Extra valid words the downloaded list may be missing. Add more between the quotes. */
+"DOX DOXED DOXES DOXING QI QIS ZA ZAS ZEN KI KIS TE GI GIS EW GRR".split(' ').forEach(w => MASTER_DICT.add(w));
+/* Say so if the full dictionary never loaded */
+const plainMsg = setMsg;
+setMsg = (id, text, type) => plainMsg(id, !FULL && /dictionary/i.test(text) ? text + ' (The full dictionary has not loaded. Check the internet and reload.)' : text, type);
+</script>
+<script>
+/* Live dictionary: words not already known are looked up online (dictionaryapi.dev) */
+async function learn(words) {
+  await Promise.all(words.filter(w => w.length > 1 && !isWord(w)).map(async w => {
+    try {
+      const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + w.toLowerCase(), { signal: AbortSignal.timeout(5000) });
+      if (res.ok) MASTER_DICT.add(w);
+    } catch (e) {} // offline or slow: the word list decides
+  }));
+}
+let looking = false;
+async function lookThen(words, run) {
+  if (looking) return;
+  looking = true;
+  try { await learn(words); } finally { looking = false; }
+  run();
+}
+const listCheck = isValidWordWithFallback;
+isValidWordWithFallback = async (word, online) => { await learn([word.toUpperCase()]); return listCheck(word, online); };
+const builderNow = submitBuilderWord;
+submitBuilderWord = () => lookThen([bState.usedIdx.map(i => bState.letters[i]).join('')], builderNow);
+const keyNow = handleWordleKey;
+handleWordleKey = k => {
+  if (looking) return;
+  if (k === 'ENTER' && !wState.over && wState.current.length === wState.len) lookThen([wState.current], () => keyNow(k));
+  else keyNow(k);
+};
+/* every word the newly placed Scrabble tiles make */
+function formedWords(tiles) {
+  const at = (r, c) => (tiles.find(t => t.r === r && t.c === c) || {}).ch || (scrState.board[r] && scrState.board[r][c]);
+  const out = new Set();
+  for (const t of tiles) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+    let r = t.r, c = t.c, w = '';
+    while (at(r - dr, c - dc)) { r -= dr; c -= dc; }
+    for (; at(r, c); r += dr, c += dc) w += at(r, c);
+    out.add(w);
+  }
+  return [...out];
+}
+const scrabbleNow = submitScrabbleMove;
+submitScrabbleMove = () => lookThen(formedWords(scrState.pending), scrabbleNow);
+</script>
+</body>
+</html>
