@@ -1421,5 +1421,35 @@ startSudoku = function () {
   document.getElementById('sudoku-notes-btn').textContent = '✏️ Notes Mode: OFF'; clearMsg('sudoku-msg'); renderSudoku();
 };
 </script>
+<style>
+  .sc-notes { display:grid; grid-template-columns:repeat(3,1fr); width:100%; height:100%; font-size:10px; line-height:1; font-weight:600; place-items:center; color:#5a6b7a; }
+  .sudoku-board { grid-template-rows:repeat(9,minmax(0,1fr)); }
+  .sudoku-cell { min-width:0; min-height:0; overflow:hidden; }
+</style>
+<script>
+/* Sudoku Notes Mode: small pencil numbers */
+const enterNumber = inputSudokuNum;
+inputSudokuNum = function (n) {
+  const i = suState.selected;
+  if (i < 0 || suState.puzzle[i]) return;
+  const notes = suState.notes[i];
+  if (suState.notesMode && n) {
+    suState.board[i] = 0;
+    if (!notes.delete(n)) notes.add(n); // tap again to remove a note
+    renderSudoku();
+  } else {
+    notes.clear();
+    enterNumber(n);
+  }
+};
+const renderSudokuPlain = renderSudoku;
+renderSudoku = function () {
+  renderSudokuPlain();
+  [...document.getElementById('sudoku-board').children].forEach((cell, i) => {
+    if (suState.board[i] || !suState.notes[i] || !suState.notes[i].size) return;
+    cell.innerHTML = '<div class="sc-notes">' + [1,2,3,4,5,6,7,8,9].map(n => `<span>${suState.notes[i].has(n) ? n : ''}</span>`).join('') + '</div>';
+  });
+};
+</script>
 </body>
 </html>
